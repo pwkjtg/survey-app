@@ -2,7 +2,7 @@
   "name": "Survey Lapangan — Pura Group",
   "short_name": "Survey Lapangan",
   "description": "Form Survey Report, Kunjungan, Registrasi Customer & Dokumentasi (Mode Lapangan)",
-  "start_url": "./survey-lapangan.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
