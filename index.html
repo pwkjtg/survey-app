@@ -6,8 +6,17 @@
     <meta name="theme-color" content="#059669">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Survey Lapangan">
-    <title>Survey Lapangan — Pura Group</title>
+    <meta name="apple-mobile-web-app-title" content="Survey Report">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Survey Report</title>
+    <meta property="og:title" content="Survey Report — Pura Group">
+    <meta property="og:description" content="Form Survey Report, Kunjungan, Registrasi Customer &amp; Dokumentasi">
+
+    <!-- PWA Manifest & Ikon -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -57,6 +66,11 @@
                 <h1 class="text-base sm:text-lg font-black leading-tight truncate">Survey &amp; Registrasi Customer</h1>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="window.location.reload()"
+                        class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition"
+                        title="Segarkan Aplikasi">
+                    <i class="fas fa-sync-alt text-sm"></i>
+                </button>
                 <button type="button" @click="showProfileModal = true"
                         class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1.5 transition">
                     <i class="fas fa-user-circle"></i>
@@ -134,6 +148,17 @@
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Info Versi Aplikasi (Auto-baca dari sw.js) -->
+            <div class="pt-4 text-center">
+                <div class="inline-flex flex-col items-center px-4 py-2.5 bg-white/70 dark:bg-dark-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                    <span>
+                        <i class="fas fa-rocket text-emerald-500 mr-1"></i>
+                        Versi: <b class="sl-version-text text-emerald-600 dark:text-emerald-400">Memuat...</b>
+                    </span>
+                    <span class="text-[10px] opacity-80 mt-0.5">Update: <span class="sl-date-text">-</span></span>
                 </div>
             </div>
         </template>
@@ -417,6 +442,12 @@
     </div>
 </div>
 
+<!-- Tombol Instal PWA -->
+<button id="btn-install-sl" onclick="installSurveyApp()"
+        class="hidden fixed bottom-5 right-5 z-[100] bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-3 px-4 rounded-2xl shadow-xl border border-white/25 flex items-center gap-2 active:scale-95 transition">
+    <i class="fas fa-download"></i> Instal Aplikasi
+</button>
+
 <script>
 const { createApp, ref, reactive, onMounted } = Vue;
 
@@ -693,14 +724,12 @@ createApp({
             const blob = new Blob([payload], { type: 'application/json' });
             const file = new File([blob], fname, { type: 'application/json' });
 
-            // Di HP (HTTPS) langsung buka menu Share (bisa kirim langsung ke WhatsApp!)
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 try {
                     await navigator.share({ files: [file], title: fname, text: `Paket Survey: ${item.nama_customer}` });
                     return;
                 } catch (e) { if (e && e.name === 'AbortError') return; }
             }
-            // Fallback download langsung
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a'); a.href = url; a.download = fname;
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -720,6 +749,93 @@ createApp({
         };
     }
 }).mount('#app');
+
+// =========================================================
+// 1. CEK UPDATE OTOMATIS DARI sw.js DI GITHUB (ANTI-CACHE)
+// =========================================================
+const SL_VER_KEY = 'pura_survey_lapangan_version';
+
+if (navigator.onLine) {
+    fetch('./sw.js?t=' + Date.now(), { cache: 'no-store' })
+        .then((r) => r.text())
+        .then((txt) => {
+            const mVer = txt.match(/CACHE_NAME\s*=\s*['"]survey-lapangan-(.*?)['"]/);
+            const mDate = txt.match(/CACHE_DATE\s*=\s*['"](.*?)['"]/);
+            if (!mVer) return;
+
+            const latestVer = mVer[1].trim();
+            const latestDate = mDate ? mDate[1].trim() : '-';
+
+            const tempelVersi = () => {
+                document.querySelectorAll('.sl-version-text').forEach((el) => el.textContent = latestVer);
+                document.querySelectorAll('.sl-date-text').forEach((el) => el.textContent = latestDate);
+            };
+            tempelVersi();
+            setTimeout(tempelVersi, 600);
+
+            const savedVer = localStorage.getItem(SL_VER_KEY);
+            if (!savedVer) {
+                localStorage.setItem(SL_VER_KEY, latestVer);
+            } else if (savedVer !== latestVer) {
+                localStorage.setItem(SL_VER_KEY, latestVer);
+                const reloadFresh = () => {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('v', latestVer + '_' + Date.now());
+                    window.location.replace(url.toString());
+                };
+                if ('caches' in window) {
+                    caches.keys()
+                        .then((names) => Promise.all(names.map((n) => caches.delete(n))))
+                        .finally(reloadFresh);
+                } else {
+                    reloadFresh();
+                }
+            }
+        })
+        .catch(() => {});
+}
+
+// =========================================================
+// 2. DAFTARKAN SERVICE WORKER (AUTO-RELOAD SAAT UPDATE)
+// =========================================================
+if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+        }
+    });
+
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .then((reg) => { reg.update(); })
+            .catch((err) => console.warn('SW gagal daftar:', err));
+    });
+}
+
+// =========================================================
+// 3. TOMBOL INSTAL PWA DI HP
+// =========================================================
+let deferredSLPrompt = null;
+const btnInstallSL = document.getElementById('btn-install-sl');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredSLPrompt = e;
+    if (btnInstallSL) btnInstallSL.classList.remove('hidden');
+});
+
+function installSurveyApp() {
+    if (!deferredSLPrompt) return;
+    btnInstallSL.classList.add('hidden');
+    deferredSLPrompt.prompt();
+    deferredSLPrompt.userChoice.finally(() => { deferredSLPrompt = null; });
+}
+
+window.addEventListener('appinstalled', () => {
+    if (btnInstallSL) btnInstallSL.classList.add('hidden');
+});
 </script>
 </body>
 </html>
