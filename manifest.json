@@ -1,7 +1,7 @@
 {
   "name": "Survey Report",
   "short_name": "Survey Report",
-  "description": "Form Survey Report, Kunjungan, Registrasi Customer & Dokumentasi (Mode Lapangan)",
+  "description": "Form Survey Report, Kunjungan, Registrasi Customer & Dokumentasi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -60,9 +60,9 @@
 
     <!-- Header -->
     <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white px-4 sm:px-6 py-4 sticky top-0 z-30 shadow-md rounded-b-3xl">
-        <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+        <div class="w-full flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-200">Pura Group • Mode Lapangan</p>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-200">Pura Group • Survey Report</p>
                 <h1 class="text-base sm:text-lg font-black leading-tight truncate">Survey &amp; Registrasi Customer</h1>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -84,7 +84,7 @@
         </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 py-5 pb-24 space-y-5">
+    <main class="w-full px-4 sm:px-6 py-5 pb-24 space-y-5">
 
         <!-- ================================================= -->
         <!-- MODE 1: DAFTAR DRAFT LOKAL DI HP (INDEXEDDB)      -->
@@ -107,11 +107,11 @@
 
             <div v-if="draftList.length === 0" class="py-14 bg-white dark:bg-dark-800 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2">
                 <i class="fas fa-clipboard-list text-4xl text-slate-300 dark:text-slate-600"></i>
-                <p class="text-sm font-bold text-slate-500 dark:text-slate-400">Belum ada draft survey di HP ini.</p>
+                <p class="text-sm font-bold text-slate-500 dark:text-slate-400">Belum ada draft survey di perangkat ini.</p>
                 <p class="text-xs text-slate-400">Klik <b>Buat Survey Baru</b> untuk mulai mengisi di lapangan.</p>
             </div>
 
-            <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div v-for="item in draftList" :key="item.localId"
                      class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 relative overflow-hidden flex flex-col justify-between">
                     <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-500"></div>
@@ -130,6 +130,9 @@
                             </span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
                                 📎 {{ Object.keys(item.data_registrasi?.lampiran_files_b64 || {}).length }} Lampiran PDF
+                            </span>
+                            <span v-if="item.data_kunjungan?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                📄 Scan Kunjungan ✓
                             </span>
                         </div>
                     </div>
@@ -172,7 +175,7 @@
                     <button type="button" @click="showForm = false" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0">
                         <i class="fas fa-arrow-left"></i>
                     </button>
-                    <h3 class="text-sm sm:text-base font-black uppercase truncate">{{ form.localId ? 'Edit Draft Survey' : 'Input Survey Lapangan' }}</h3>
+                    <h3 class="text-sm sm:text-base font-black uppercase truncate">{{ form.localId ? 'Edit Draft Survey' : 'Input Survey Report' }}</h3>
                 </div>
                 <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Offline Safe</span>
             </div>
@@ -301,48 +304,104 @@
                 </div>
             </div>
 
-            <!-- TAB 2: FORM KUNJUNGAN -->
+            <!-- TAB 2: FORM KUNJUNGAN (2 PILIHAN MODE) -->
             <div v-show="activeTab === 'kunjungan'" class="space-y-5">
-                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                    <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Bertemu Dengan (Pihak Customer)</h4>
-                    <div v-for="(org, i) in form.data_kunjungan.bertemu_dengan" :key="'bt-'+i" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 dark:bg-dark-900 rounded-xl">
-                        <input type="text" v-model="org.nama" :placeholder="(i+1)+'. Nama'" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                        <input type="text" v-model="org.jabatan" placeholder="Jabatan" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                        <input type="text" v-model="org.hp" placeholder="No. HP" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                    </div>
-                </div>
-                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                    <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Team Kunjungan (Pura Group)</h4>
-                    <div v-for="(tm, i) in form.data_kunjungan.team_kunjungan" :key="'tm-'+i" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 dark:bg-dark-900 rounded-xl">
-                        <input type="text" v-model="tm.nama" :placeholder="(i+1)+'. Nama'" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
-                        <input type="text" v-model="tm.jabatan" placeholder="Jabatan" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
-                        <input type="text" v-model="tm.hp" placeholder="No. HP" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                    </div>
-                </div>
-                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Payment Statement &amp; TOP</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div><label class="field-lbl">Permohonan TOP (Hari)</label><input type="text" v-model="form.data_kunjungan.permohonan_top_hari" placeholder="Cth: 30" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
-                        <div>
-                            <label class="field-lbl">Setelah Terima</label>
-                            <select v-model="form.data_kunjungan.permohonan_top_dasar" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                                <option value="Barang / Invoice">Barang / Invoice</option>
-                                <option value="Barang">Barang (STB)</option>
-                                <option value="Invoice">Invoice (STI)</option>
-                            </select>
-                        </div>
-                    </div>
+                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
                     <div>
-                        <label class="field-lbl">Mekanisme Pembayaran</label>
-                        <div class="flex flex-wrap gap-2">
-                            <label v-for="m in ['Transfer','Cover Giro','Bayar Cash Via Bank']" :key="m" class="flex items-center gap-2 px-3 py-2 rounded-xl border bg-slate-50 dark:bg-dark-900 text-xs font-bold cursor-pointer">
-                                <input type="checkbox" :value="m" v-model="form.data_kunjungan.mekanisme_pembayaran"> {{ m }}
+                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest">Pilih Metode Form Kunjungan</h4>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Ketik langsung di form digital, atau upload foto/scan form kertas yang sudah TTD &amp; stempel basah Customer.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" @click="form.data_kunjungan.mode = 'form'"
+                                :class="(form.data_kunjungan.mode || 'form') === 'form' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
+                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-keyboard"></i> Isi Form Digital
+                        </button>
+                        <button type="button" @click="form.data_kunjungan.mode = 'upload'"
+                                :class="form.data_kunjungan.mode === 'upload' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
+                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-file-upload"></i> Upload Scan / Foto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mode Upload Scan Fisik -->
+                <div v-if="form.data_kunjungan.mode === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                        <div>
+                            <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest">Upload Form Kunjungan Fisik (TTD &amp; Stempel)</h4>
+                            <p class="text-[11px] text-slate-400">Foto kertas yang sudah TTD &amp; stempel customer (otomatis dikompres ke PDF).</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <label class="px-3.5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                                <i class="fas fa-camera"></i> Kamera
+                                <input type="file" accept="image/*" capture="environment" @change="uploadKunjunganLokal" class="hidden">
+                            </label>
+                            <label class="px-3.5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                                <i class="fas fa-file-pdf"></i> Galeri / PDF
+                                <input type="file" accept="application/pdf,image/*" multiple @change="uploadKunjunganLokal" class="hidden">
                             </label>
                         </div>
                     </div>
-                    <div><label class="field-lbl">Jadwal Pick-Up Giro</label><input type="text" v-model="form.data_kunjungan.jadwal_pickup_giro" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
-                    <div><label class="field-lbl">Note</label><textarea rows="3" v-model="form.data_kunjungan.note" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea></div>
+
+                    <div v-if="form.data_kunjungan.scan_file_b64" class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fas fa-file-pdf text-2xl text-emerald-600"></i>
+                            <span class="text-xs font-black text-emerald-800 dark:text-emerald-300 uppercase">Scan Form Kunjungan Siap (PDF ✓)</span>
+                        </div>
+                        <button type="button" @click="form.data_kunjungan.scan_file_b64 = ''" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-600 text-xs font-black">Hapus</button>
+                    </div>
+                    <div v-else class="py-8 text-center text-xs text-slate-400 border-2 border-dashed rounded-2xl">Belum ada scan Form Kunjungan.</div>
+
+                    <div>
+                        <label class="field-lbl">Catatan Singkat Kunjungan (Opsional)</label>
+                        <textarea rows="2" v-model="form.data_kunjungan.note" placeholder="Cth: Form kunjungan sudah TTD & stempel basah PIC..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea>
+                    </div>
                 </div>
+
+                <!-- Mode Isi Form Digital -->
+                <template v-else>
+                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
+                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Bertemu Dengan (Pihak Customer)</h4>
+                        <div v-for="(org, i) in form.data_kunjungan.bertemu_dengan" :key="'bt-'+i" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 dark:bg-dark-900 rounded-xl">
+                            <input type="text" v-model="org.nama" :placeholder="(i+1)+'. Nama'" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                            <input type="text" v-model="org.jabatan" placeholder="Jabatan" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                            <input type="text" v-model="org.hp" placeholder="No. HP" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
+                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Team Kunjungan (Pura Group)</h4>
+                        <div v-for="(tm, i) in form.data_kunjungan.team_kunjungan" :key="'tm-'+i" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 dark:bg-dark-900 rounded-xl">
+                            <input type="text" v-model="tm.nama" :placeholder="(i+1)+'. Nama'" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
+                            <input type="text" v-model="tm.jabatan" placeholder="Jabatan" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
+                            <input type="text" v-model="tm.hp" placeholder="No. HP" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Payment Statement &amp; TOP</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div><label class="field-lbl">Permohonan TOP (Hari)</label><input type="text" v-model="form.data_kunjungan.permohonan_top_hari" placeholder="Cth: 30" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                            <div>
+                                <label class="field-lbl">Setelah Terima</label>
+                                <select v-model="form.data_kunjungan.permohonan_top_dasar" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                                    <option value="Barang / Invoice">Barang / Invoice</option>
+                                    <option value="Barang">Barang (STB)</option>
+                                    <option value="Invoice">Invoice (STI)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="field-lbl">Mekanisme Pembayaran</label>
+                            <div class="flex flex-wrap gap-2">
+                                <label v-for="m in ['Transfer','Cover Giro','Bayar Cash Via Bank']" :key="m" class="flex items-center gap-2 px-3 py-2 rounded-xl border bg-slate-50 dark:bg-dark-900 text-xs font-bold cursor-pointer">
+                                    <input type="checkbox" :value="m" v-model="form.data_kunjungan.mekanisme_pembayaran"> {{ m }}
+                                </label>
+                            </div>
+                        </div>
+                        <div><label class="field-lbl">Jadwal Pick-Up Giro</label><input type="text" v-model="form.data_kunjungan.jadwal_pickup_giro" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                        <div><label class="field-lbl">Note</label><textarea rows="3" v-model="form.data_kunjungan.note" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea></div>
+                    </div>
+                </template>
             </div>
 
             <!-- TAB 3: FORM REGISTRASI / UPDATE -->
@@ -424,7 +483,7 @@
             <div class="flex flex-col sm:flex-row gap-3 pt-2">
                 <button type="button" @click="showForm = false" class="sm:flex-1 py-3.5 bg-slate-200 dark:bg-slate-700 rounded-2xl font-bold text-sm">Batal</button>
                 <button type="button" @click="saveDraft" class="sm:flex-[2] py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-sm shadow-lg active:scale-95 transition">
-                    <i class="fas fa-save mr-1"></i> SIMPAN DRAFT DI HP
+                    <i class="fas fa-save mr-1"></i> SIMPAN DRAFT DI PERANGKAT
                 </button>
             </div>
         </template>
@@ -586,6 +645,8 @@ createApp({
             surveyor_unit: profile.unit || '',
             data_survey_report: { performa_pembayaran_buyer: '', performa_pembayaran_ket: '', omzet_per_bulan: '', observasi: '', informasi_tambahan: '' },
             data_kunjungan: {
+                mode: 'form',
+                scan_file_b64: '',
                 bertemu_dengan: [{ nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }],
                 team_kunjungan: [{ nama: profile.name || '', jabatan: profile.unit || '', hp:'' }, { nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }],
                 permohonan_top_hari: '', permohonan_top_dasar: 'Barang / Invoice', mekanisme_pembayaran: [], jadwal_pickup_giro: '', note: ''
@@ -604,7 +665,23 @@ createApp({
         };
 
         const editDraft = (item) => {
-            Object.assign(form, makeEmptyForm(), JSON.parse(JSON.stringify(item)));
+            const base = makeEmptyForm();
+            const copy = JSON.parse(JSON.stringify(item));
+            Object.assign(form, base, copy);
+            form.data_survey_report = { ...base.data_survey_report, ...(copy.data_survey_report || {}) };
+            form.data_kunjungan = {
+                ...base.data_kunjungan,
+                ...(copy.data_kunjungan || {}),
+                mode: (copy.data_kunjungan && copy.data_kunjungan.mode) ? copy.data_kunjungan.mode : (copy.data_kunjungan?.scan_file_b64 ? 'upload' : 'form'),
+                scan_file_b64: copy.data_kunjungan?.scan_file_b64 || ''
+            };
+            form.data_registrasi = {
+                ...base.data_registrasi,
+                ...(copy.data_registrasi || {}),
+                lampiran: Array.isArray(copy.data_registrasi?.lampiran) ? copy.data_registrasi.lampiran : [],
+                lampiran_files_b64: (copy.data_registrasi?.lampiran_files_b64 && typeof copy.data_registrasi.lampiran_files_b64 === 'object') ? copy.data_registrasi.lampiran_files_b64 : {}
+            };
+            form.foto_dokumentasi_b64 = Array.isArray(copy.foto_dokumentasi_b64) ? copy.foto_dokumentasi_b64 : [];
             activeTab.value = 'report';
             showForm.value = true;
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -620,11 +697,11 @@ createApp({
             await idbPut(form);
             await loadDrafts();
             showForm.value = false;
-            alert('✅ Draft tersimpan aman di memori HP!');
+            alert('✅ Draft tersimpan aman di memori perangkat!');
         };
 
         const deleteDraft = async (id) => {
-            if (!confirm('Hapus draft ini dari HP?')) return;
+            if (!confirm('Hapus draft ini dari perangkat?')) return;
             await idbDelete(id);
             await loadDrafts();
         };
@@ -692,6 +769,39 @@ createApp({
             finally { isLoading.value = false; e.target.value = ''; }
         };
 
+        const uploadKunjunganLokal = async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            isLoading.value = true; loadingMessage.value = 'Mengompres Form Kunjungan ke PDF...';
+            try {
+                const { PDFDocument } = window.PDFLib;
+                const merged = await PDFDocument.create();
+                for (const f of files) {
+                    if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
+                        const doc = await PDFDocument.load(await f.arrayBuffer());
+                        const pgs = await merged.copyPages(doc, doc.getPageIndices());
+                        pgs.forEach(p => merged.addPage(p));
+                    } else if (f.type.startsWith('image/')) {
+                        const dataUrl = await compressImageToDataUrl(f, 1300, 0.74);
+                        const bin = atob(dataUrl.split(',')[1]);
+                        const bytes = new Uint8Array(bin.length);
+                        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                        const jpg = await merged.embedJpg(bytes);
+                        const page = merged.addPage(jpg.width > jpg.height ? [841.89, 595.28] : [595.28, 841.89]);
+                        const { width, height } = page.getSize();
+                        const ratio = Math.min((width - 40) / jpg.width, (height - 40) / jpg.height);
+                        page.drawImage(jpg, { x: (width - jpg.width * ratio) / 2, y: (height - jpg.height * ratio) / 2, width: jpg.width * ratio, height: jpg.height * ratio });
+                    }
+                }
+                const outBytes = await merged.save({ useObjectStreams: false });
+                let b64 = ''; const chunk = 0x8000;
+                for (let i = 0; i < outBytes.length; i += chunk) b64 += String.fromCharCode.apply(null, outBytes.subarray(i, i + chunk));
+                form.data_kunjungan.scan_file_b64 = 'data:application/pdf;base64,' + btoa(b64);
+                form.data_kunjungan.mode = 'upload';
+            } catch (err) { alert('❌ Gagal memproses file Form Kunjungan.'); }
+            finally { isLoading.value = false; e.target.value = ''; }
+        };
+
         const applyListFormat = (fieldKey, mode) => {
             const raw = String(form.data_survey_report[fieldKey] || '');
             if (!raw.trim()) { form.data_survey_report[fieldKey] = mode === 'bullet' ? '• ' : (mode === 'number' ? '1. ' : ''); return; }
@@ -745,7 +855,7 @@ createApp({
         return {
             isDark, toggleDark, isLoading, loadingMessage, showForm, activeTab, draftList, showProfileModal, profile, saveProfile,
             reportFieldsPart1, reportFieldsPart2, regFields, daftarLampiran, form, openNewForm, editDraft, saveDraft, deleteDraft,
-            uploadFotoLokal, uploadLampiranLokal, applyListFormat, handleListEnter, exportPaket
+            uploadFotoLokal, uploadLampiranLokal, uploadKunjunganLokal, applyListFormat, handleListEnter, exportPaket
         };
     }
 }).mount('#app');
