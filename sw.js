@@ -2,7 +2,7 @@
 // FILE: sw.js (Service Worker Auto-Update GitHub Pages)
 // Naikkan versi CACHE_NAME setiap kali push update ke GitHub
 // =========================================================
-const CACHE_NAME = 'survey-lapangan-v1.0.8';
+const CACHE_NAME = 'survey-lapangan-v1.0.9';
 const CACHE_DATE = '23 Des 2026';
 
 const CORE_ASSETS = [

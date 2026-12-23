@@ -241,7 +241,15 @@ createApp({
                 team_kunjungan: [{ nama: profile.name || '', jabatan: profile.unit || '', hp:'' }, { nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }],
                 permohonan_top_hari: '', permohonan_top_dasar: 'Barang / Invoice', mekanisme_pembayaran: [], jadwal_pickup_giro: '', note: ''
             },
-            data_registrasi: { jenis_pengajuan: 'Customer Baru', lampiran: [], lampiran_files_b64: {}, catatan: '', diajukan_oleh: profile.name || '' },
+            data_registrasi: {
+                mode: 'form',
+                scan_file_b64: '',
+                jenis_pengajuan: 'Customer Baru',
+                lampiran: [],
+                lampiran_files_b64: {},
+                catatan: '',
+                diajukan_oleh: profile.name || ''
+            },
             foto_dokumentasi_b64: []
         });
 
@@ -268,6 +276,8 @@ createApp({
             form.data_registrasi = {
                 ...base.data_registrasi,
                 ...(copy.data_registrasi || {}),
+                mode: (copy.data_registrasi && copy.data_registrasi.mode) ? copy.data_registrasi.mode : (copy.data_registrasi?.scan_file_b64 ? 'upload' : 'form'),
+                scan_file_b64: copy.data_registrasi?.scan_file_b64 || '',
                 lampiran: Array.isArray(copy.data_registrasi?.lampiran) ? copy.data_registrasi.lampiran : [],
                 lampiran_files_b64: (copy.data_registrasi?.lampiran_files_b64 && typeof copy.data_registrasi.lampiran_files_b64 === 'object') ? copy.data_registrasi.lampiran_files_b64 : {}
             };
@@ -314,6 +324,32 @@ createApp({
             rd.onerror = reject; rd.readAsDataURL(file);
         });
 
+        const mergeFilesToPdfBase64 = async (files) => {
+            const { PDFDocument } = window.PDFLib;
+            const merged = await PDFDocument.create();
+            for (const f of files) {
+                if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
+                    const doc = await PDFDocument.load(await f.arrayBuffer());
+                    const pgs = await merged.copyPages(doc, doc.getPageIndices());
+                    pgs.forEach(p => merged.addPage(p));
+                } else if (f.type.startsWith('image/')) {
+                    const dataUrl = await compressImageToDataUrl(f, 1300, 0.74);
+                    const bin = atob(dataUrl.split(',')[1]);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    const jpg = await merged.embedJpg(bytes);
+                    const page = merged.addPage(jpg.width > jpg.height ? [841.89, 595.28] : [595.28, 841.89]);
+                    const { width, height } = page.getSize();
+                    const ratio = Math.min((width - 40) / jpg.width, (height - 40) / jpg.height);
+                    page.drawImage(jpg, { x: (width - jpg.width * ratio) / 2, y: (height - jpg.height * ratio) / 2, width: jpg.width * ratio, height: jpg.height * ratio });
+                }
+            }
+            const outBytes = await merged.save({ useObjectStreams: false });
+            let b64 = ''; const chunk = 0x8000;
+            for (let i = 0; i < outBytes.length; i += chunk) b64 += String.fromCharCode.apply(null, outBytes.subarray(i, i + chunk));
+            return 'data:application/pdf;base64,' + btoa(b64);
+        };
+
         const uploadFotoLokal = async (e) => {
             const files = Array.from(e.target.files || []);
             if (!files.length) return;
@@ -331,29 +367,7 @@ createApp({
             if (!files.length) return;
             isLoading.value = true; loadingMessage.value = `Mengompres ${jenisLamp} ke PDF...`;
             try {
-                const { PDFDocument } = window.PDFLib;
-                const merged = await PDFDocument.create();
-                for (const f of files) {
-                    if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
-                        const doc = await PDFDocument.load(await f.arrayBuffer());
-                        const pgs = await merged.copyPages(doc, doc.getPageIndices());
-                        pgs.forEach(p => merged.addPage(p));
-                    } else if (f.type.startsWith('image/')) {
-                        const dataUrl = await compressImageToDataUrl(f, 1300, 0.74);
-                        const bin = atob(dataUrl.split(',')[1]);
-                        const bytes = new Uint8Array(bin.length);
-                        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                        const jpg = await merged.embedJpg(bytes);
-                        const page = merged.addPage(jpg.width > jpg.height ? [841.89, 595.28] : [595.28, 841.89]);
-                        const { width, height } = page.getSize();
-                        const ratio = Math.min((width - 40) / jpg.width, (height - 40) / jpg.height);
-                        page.drawImage(jpg, { x: (width - jpg.width * ratio) / 2, y: (height - jpg.height * ratio) / 2, width: jpg.width * ratio, height: jpg.height * ratio });
-                    }
-                }
-                const outBytes = await merged.save({ useObjectStreams: false });
-                let b64 = ''; const chunk = 0x8000;
-                for (let i = 0; i < outBytes.length; i += chunk) b64 += String.fromCharCode.apply(null, outBytes.subarray(i, i + chunk));
-                form.data_registrasi.lampiran_files_b64[jenisLamp] = 'data:application/pdf;base64,' + btoa(b64);
+                form.data_registrasi.lampiran_files_b64[jenisLamp] = await mergeFilesToPdfBase64(files);
                 if (!form.data_registrasi.lampiran.includes(jenisLamp)) form.data_registrasi.lampiran.push(jenisLamp);
             } catch (err) { alert('❌ Gagal memproses lampiran.'); }
             finally { isLoading.value = false; e.target.value = ''; }
@@ -364,31 +378,20 @@ createApp({
             if (!files.length) return;
             isLoading.value = true; loadingMessage.value = 'Mengompres Form Kunjungan ke PDF...';
             try {
-                const { PDFDocument } = window.PDFLib;
-                const merged = await PDFDocument.create();
-                for (const f of files) {
-                    if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
-                        const doc = await PDFDocument.load(await f.arrayBuffer());
-                        const pgs = await merged.copyPages(doc, doc.getPageIndices());
-                        pgs.forEach(p => merged.addPage(p));
-                    } else if (f.type.startsWith('image/')) {
-                        const dataUrl = await compressImageToDataUrl(f, 1300, 0.74);
-                        const bin = atob(dataUrl.split(',')[1]);
-                        const bytes = new Uint8Array(bin.length);
-                        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                        const jpg = await merged.embedJpg(bytes);
-                        const page = merged.addPage(jpg.width > jpg.height ? [841.89, 595.28] : [595.28, 841.89]);
-                        const { width, height } = page.getSize();
-                        const ratio = Math.min((width - 40) / jpg.width, (height - 40) / jpg.height);
-                        page.drawImage(jpg, { x: (width - jpg.width * ratio) / 2, y: (height - jpg.height * ratio) / 2, width: jpg.width * ratio, height: jpg.height * ratio });
-                    }
-                }
-                const outBytes = await merged.save({ useObjectStreams: false });
-                let b64 = ''; const chunk = 0x8000;
-                for (let i = 0; i < outBytes.length; i += chunk) b64 += String.fromCharCode.apply(null, outBytes.subarray(i, i + chunk));
-                form.data_kunjungan.scan_file_b64 = 'data:application/pdf;base64,' + btoa(b64);
+                form.data_kunjungan.scan_file_b64 = await mergeFilesToPdfBase64(files);
                 form.data_kunjungan.mode = 'upload';
             } catch (err) { alert('❌ Gagal memproses file Form Kunjungan.'); }
+            finally { isLoading.value = false; e.target.value = ''; }
+        };
+
+        const uploadRegistrasiLokal = async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            isLoading.value = true; loadingMessage.value = 'Mengompres Form Registrasi ke PDF...';
+            try {
+                form.data_registrasi.scan_file_b64 = await mergeFilesToPdfBase64(files);
+                form.data_registrasi.mode = 'upload';
+            } catch (err) { alert('❌ Gagal memproses file Form Registrasi.'); }
             finally { isLoading.value = false; e.target.value = ''; }
         };
 
@@ -817,6 +820,9 @@ createApp({
                 const kunjScanB64 = (src.data_kunjungan?.mode === 'upload' && src.data_kunjungan?.scan_file_b64)
                     ? src.data_kunjungan.scan_file_b64
                     : '';
+                const regScanB64 = (src.data_registrasi?.mode === 'upload' && src.data_registrasi?.scan_file_b64)
+                    ? src.data_registrasi.scan_file_b64
+                    : '';
 
                 const safeCust = String(src.nama_customer).replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_').substring(0, 35);
                 const tglClean = String(src.tanggal_visit || today).split('T')[0].split('-').reverse().join('_');
@@ -831,9 +837,32 @@ createApp({
 
                 let finalBlob = null;
 
+                // 1. Khusus Kunjungan mode Upload Scan
                 if (jenisForm === 'kunjungan' && kunjScanB64) {
                     finalBlob = new Blob([dataUrlToUint8Array(kunjScanB64)], { type: 'application/pdf' });
-                } else {
+                }
+                // 2. Khusus Registrasi mode Upload Scan (+ jahit lampiran jika ada)
+                else if (jenisForm === 'registrasi' && regScanB64) {
+                    const lampList = Object.values(src.data_registrasi?.lampiran_files_b64 || {})
+                        .filter((b) => typeof b === 'string' && b.includes('base64,'));
+                    if (lampList.length > 0 && window.PDFLib) {
+                        loadingMessage.value = `Menggabungkan Form Registrasi & ${lampList.length} lampiran PDF...`;
+                        const { PDFDocument } = window.PDFLib;
+                        const mergedDoc = await PDFDocument.create();
+                        for (const b64Pdf of [regScanB64, ...lampList]) {
+                            try {
+                                const lDoc = await PDFDocument.load(dataUrlToUint8Array(b64Pdf));
+                                const lPages = await mergedDoc.copyPages(lDoc, lDoc.getPageIndices());
+                                lPages.forEach((p) => mergedDoc.addPage(p));
+                            } catch (e) {}
+                        }
+                        finalBlob = new Blob([await mergedDoc.save({ useObjectStreams: false })], { type: 'application/pdf' });
+                    } else {
+                        finalBlob = new Blob([dataUrlToUint8Array(regScanB64)], { type: 'application/pdf' });
+                    }
+                }
+                // 3. Cetak standar / Paket All
+                else {
                     const { jsPDF } = window.jspdf;
                     const doc = new jsPDF('portrait', 'mm', 'a4');
                     let firstPage = true;
@@ -846,7 +875,7 @@ createApp({
                         renderKunjunganPdf(doc, src, firstPage);
                         firstPage = false;
                     }
-                    if (jenisForm === 'registrasi' || jenisForm === 'all') {
+                    if ((jenisForm === 'registrasi' || jenisForm === 'all') && !regScanB64) {
                         renderRegistrasiPdf(doc, src, firstPage);
                         firstPage = false;
                     }
@@ -861,9 +890,10 @@ createApp({
 
                     finalBlob = doc.output('blob');
 
-                    // Jahit PDF Scan Kunjungan + Lampiran Registrasi
+                    // Jahit PDF Scan Kunjungan + Scan Registrasi + Lampiran Registrasi
                     const extraB64List = [];
                     if (jenisForm === 'all' && kunjScanB64) extraB64List.push(kunjScanB64);
+                    if (jenisForm === 'all' && regScanB64) extraB64List.push(regScanB64);
                     const lampMap = src.data_registrasi?.lampiran_files_b64 || {};
                     if (jenisForm === 'registrasi' || jenisForm === 'all') {
                         Object.values(lampMap).forEach((b) => {
@@ -956,8 +986,8 @@ createApp({
             isDark, toggleDark, isLoading, loadingMessage, showForm, activeTab, draftList, showProfileModal, profile, saveProfile,
             openProfileModal, hasDrawnSig, startSigDraw, moveSigDraw, endSigDraw, clearTtdCanvas, uploadTtdProfile,
             reportFieldsPart1, reportFieldsPart2, regFields, daftarLampiran, form, openNewForm, editDraft, saveDraft, deleteDraft,
-            uploadFotoLokal, uploadLampiranLokal, uploadKunjunganLokal, applyListFormat, handleListEnter, cetakPdfLapangan, exportPaket,
-            saveAndExportKantor 
+            uploadFotoLokal, uploadLampiranLokal, uploadKunjunganLokal, uploadRegistrasiLokal, applyListFormat, handleListEnter,
+            cetakPdfLapangan, exportPaket, saveAndExportKantor
         };
     }
 }).mount('#app');

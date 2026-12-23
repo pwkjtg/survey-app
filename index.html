@@ -97,7 +97,7 @@
                         <i class="fas fa-mobile-alt text-emerald-600"></i> Draft Tersimpan di Perangkat Ini
                     </h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Isi form di mana saja (offline-ready). Bisa langsung <b>Cetak / Share PDF</b> dari HP, atau klik <b>Export .JSON</b> untuk di-import ke server kantor.
+                        Isi form di mana saja (offline-ready). Bisa langsung <b>Download / Share PDF</b> dari HP, atau klik <b>Kirim Data ke Kantor (.JSON)</b> untuk di-import ke database kantor.
                     </p>
                 </div>
                 <button type="button" @click="openNewForm"
@@ -135,6 +135,9 @@
                             <span v-if="item.data_kunjungan?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                                 📄 Scan Kunjungan ✓
                             </span>
+                            <span v-if="item.data_registrasi?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded bg-fuchsia-50 dark:bg-fuchsia-900/40 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-200 dark:border-fuchsia-800">
+                                📄 Scan Registrasi ✓
+                            </span>
                         </div>
                     </div>
 
@@ -161,7 +164,7 @@
                                 title="Export file .JSON untuk di-import ke Database Kantor">
                             <i class="fas fa-paper-plane"></i> Kirim Data ke Kantor (File .JSON)
                         </button>
-                        <!-- Baris 2: PDF Per Form -->
+                        <!-- Baris 3: PDF Per Form -->
                         <div class="grid grid-cols-4 gap-1">
                             <button type="button" @click="cetakPdfLapangan(item, 'report')"
                                     class="py-1.5 px-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg text-[10px] font-bold truncate active:scale-95 transition">
@@ -207,7 +210,7 @@
                     </button>
                     <h3 class="text-sm sm:text-base font-black uppercase truncate">{{ form.localId ? 'Edit Draft Survey' : 'Input Survey Report' }}</h3>
                 </div>
-                <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Offline Safe</span>
+                <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 shrink-0">Offline Safe</span>
             </div>
 
             <!-- INFORMASI UTAMA -->
@@ -242,7 +245,7 @@
             </div>
 
             <!-- NAVIGASI 4 TAB -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white dark:bg-dark-800 p-2 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 sticky top-[72px] z-20">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white dark:bg-dark-800 p-2 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 sticky top-[68px] z-20">
                 <button type="button" @click="activeTab = 'report'" :class="activeTab === 'report' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition truncate">1. Survey Report</button>
                 <button type="button" @click="activeTab = 'kunjungan'" :class="activeTab === 'kunjungan' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition truncate">2. Kunjungan</button>
                 <button type="button" @click="activeTab = 'registrasi'" :class="activeTab === 'registrasi' ? 'bg-purple-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition truncate">3. Registrasi/Upd</button>
@@ -434,9 +437,58 @@
                 </template>
             </div>
 
-            <!-- TAB 3: FORM REGISTRASI / UPDATE -->
+            <!-- TAB 3: FORM REGISTRASI / UPDATE (2 PILIHAN MODE) -->
             <div v-show="activeTab === 'registrasi'" class="space-y-5">
-                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
+                    <div>
+                        <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">Pilih Metode Form Registrasi / Update</h4>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Ketik langsung di form digital, atau upload foto/scan form kertas yang sudah TTD &amp; stempel basah Customer.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" @click="form.data_registrasi.mode = 'form'"
+                                :class="(form.data_registrasi.mode || 'form') === 'form' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
+                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-keyboard"></i> Isi Form Digital
+                        </button>
+                        <button type="button" @click="form.data_registrasi.mode = 'upload'"
+                                :class="form.data_registrasi.mode === 'upload' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
+                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-file-upload"></i> Upload Scan / Foto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mode Upload Scan Fisik Form Registrasi -->
+                <div v-if="form.data_registrasi.mode === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                        <div>
+                            <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">Upload Form Registrasi / Update Fisik (TTD &amp; Stempel)</h4>
+                            <p class="text-[11px] text-slate-400">Foto kertas yang sudah TTD &amp; stempel customer (otomatis dikompres ke PDF).</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <label class="px-3.5 py-2.5 bg-purple-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                                <i class="fas fa-camera"></i> Kamera
+                                <input type="file" accept="image/*" capture="environment" @change="uploadRegistrasiLokal" class="hidden">
+                            </label>
+                            <label class="px-3.5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                                <i class="fas fa-file-pdf"></i> Galeri / PDF
+                                <input type="file" accept="application/pdf,image/*" multiple @change="uploadRegistrasiLokal" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div v-if="form.data_registrasi.scan_file_b64" class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fas fa-file-pdf text-2xl text-emerald-600"></i>
+                            <span class="text-xs font-black text-emerald-800 dark:text-emerald-300 uppercase">Scan Form Registrasi Siap (PDF ✓)</span>
+                        </div>
+                        <button type="button" @click="form.data_registrasi.scan_file_b64 = ''" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-600 text-xs font-black">Hapus</button>
+                    </div>
+                    <div v-else class="py-8 text-center text-xs text-slate-400 border-2 border-dashed rounded-2xl">Belum ada scan Form Registrasi.</div>
+                </div>
+
+                <!-- Mode Isi Form Digital -->
+                <div v-else class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
                         <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">1. Informasi Umum &amp; Perusahaan</h4>
                         <div class="flex gap-3 text-xs font-bold">
@@ -451,32 +503,33 @@
                         </div>
                     </div>
 
-                    <!-- Lampiran Kelengkapan Data (Auto PDF) -->
-                    <div class="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-2">
-                        <label class="field-lbl">Lampiran Kelengkapan Data (PDF / JPG / PNG — Auto Kompres)</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div v-for="lamp in daftarLampiran" :key="lamp" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-dark-900">
-                                <label class="flex items-center gap-2 text-xs font-medium flex-1 min-w-0 cursor-pointer">
-                                    <input type="checkbox" :value="lamp" v-model="form.data_registrasi.lampiran" class="w-4 h-4 shrink-0">
-                                    <span class="break-words">{{ lamp }}</span>
-                                </label>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <template v-if="form.data_registrasi.lampiran_files_b64[lamp]">
-                                        <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-black">PDF ✓</span>
-                                        <button type="button" @click="delete form.data_registrasi.lampiran_files_b64[lamp]" class="px-2 py-1 rounded bg-red-100 text-red-600 text-[10px] font-black">✕</button>
-                                    </template>
-                                    <label v-else class="px-2.5 py-1.5 rounded-lg bg-purple-100 text-purple-700 text-[10px] font-black cursor-pointer">
-                                        <i class="fas fa-upload mr-1"></i> Upload
-                                        <input type="file" accept="application/pdf,image/*" multiple @change="uploadLampiranLokal($event, lamp)" class="hidden">
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                         <div><label class="field-lbl">Catatan</label><textarea rows="2" v-model="form.data_registrasi.catatan" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea></div>
                         <div><label class="field-lbl">Diajukan Oleh</label><input type="text" v-model="form.data_registrasi.diajukan_oleh" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none"></div>
+                    </div>
+                </div>
+
+                <!-- Lampiran Kelengkapan Data (Selalu tampil di Mode Digital maupun Upload Scan) -->
+                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
+                    <label class="field-lbl !mb-0">Lampiran Kelengkapan Data (PDF / JPG / PNG — Auto Kompres)</label>
+                    <p class="text-[11px] text-slate-400">Unggah NPWP, SIUP/NIB, KTP, Akte, dll. Otomatis terjahit saat cetak PDF maupun import ke kantor.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <div v-for="lamp in daftarLampiran" :key="lamp" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-dark-900">
+                            <label class="flex items-center gap-2 text-xs font-medium flex-1 min-w-0 cursor-pointer">
+                                <input type="checkbox" :value="lamp" v-model="form.data_registrasi.lampiran" class="w-4 h-4 shrink-0">
+                                <span class="break-words">{{ lamp }}</span>
+                            </label>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <template v-if="form.data_registrasi.lampiran_files_b64[lamp]">
+                                    <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-black">PDF ✓</span>
+                                    <button type="button" @click="delete form.data_registrasi.lampiran_files_b64[lamp]" class="px-2 py-1 rounded bg-red-100 text-red-600 text-[10px] font-black">✕</button>
+                                </template>
+                                <label v-else class="px-2.5 py-1.5 rounded-lg bg-purple-100 text-purple-700 text-[10px] font-black cursor-pointer">
+                                    <i class="fas fa-upload mr-1"></i> Upload
+                                    <input type="file" accept="application/pdf,image/*" multiple @change="uploadLampiranLokal($event, lamp)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
