@@ -400,7 +400,7 @@ createApp({
             if (!raw.trim()) { form.data_survey_report[fieldKey] = mode === 'bullet' ? '• ' : (mode === 'number' ? '1. ' : ''); return; }
             let n = 1;
             form.data_survey_report[fieldKey] = raw.split('\n').map(l => {
-                const c = l.replace(/^\s*(?:•|-|\*|\d+\.)\s*/, '');
+                const c = l.replace(/^\s*(?:•|-|\*|\d+\.)\s*/, '').replace(/^['`’]+\s*/, '');
                 if (!c.trim()) return '';
                 return mode === 'bullet' ? `• ${c}` : (mode === 'number' ? `${n++}. ${c}` : c);
             }).join('\n');
@@ -451,6 +451,73 @@ createApp({
             img.onload = () => resolve(img);
             img.onerror = () => resolve(null);
             img.src = url;
+        });
+
+        const buildHangingIndentHooks = (doc, colWidthMm, targetColIdx = 0) => ({
+            didParseCell: (data) => {
+                if (data.section !== 'body' || data.column.index !== targetColIdx) return;
+                const rawObj = data.cell.raw;
+                const raw = (rawObj && typeof rawObj === 'object' && 'content' in rawObj)
+                    ? String(rawObj.content || '')
+                    : (Array.isArray(rawObj) ? rawObj.join('\n') : String(rawObj || ''));
+
+                if (!/^\s*(?:•|-|\d+\.)\s+/m.test(raw)) return;
+
+                const fontSize = data.cell.styles.fontSize || 8;
+                const fontName = data.cell.styles.font || 'helvetica';
+                const fontStyle = data.cell.styles.fontStyle || 'normal';
+                doc.setFont(fontName, fontStyle);
+                doc.setFontSize(fontSize);
+
+                const padL = data.cell.padding('left');
+                const padR = data.cell.padding('right');
+                const maxW = Math.max(20, colWidthMm - padL - padR);
+                const indentW = 5.5;
+                const parsedLines = [];
+
+                raw.split('\n').forEach((line) => {
+                    const m = line.match(/^\s*(•|-|\d+\.)\s+(.*)$/);
+                    if (m) {
+                        const marker = m[1];
+                        const bodyText = m[2].replace(/^['`’]+\s*/, '');
+                        const wrapped = doc.splitTextToSize(bodyText || ' ', maxW - indentW);
+                        wrapped.forEach((wLine, idx) => {
+                            parsedLines.push({ marker: idx === 0 ? marker : '', text: wLine, indented: true });
+                        });
+                    } else {
+                        const wrapped = doc.splitTextToSize(line || ' ', maxW);
+                        wrapped.forEach((wLine) => {
+                            parsedLines.push({ marker: '', text: wLine, indented: false });
+                        });
+                    }
+                });
+
+                data.cell._hangingLines = parsedLines;
+                data.cell._indentW = indentW;
+                data.cell.text = parsedLines.map(() => ' ');
+            },
+            didDrawCell: (data) => {
+                if (data.section !== 'body' || !data.cell._hangingLines) return;
+                const lines = data.cell._hangingLines;
+                const indentW = data.cell._indentW || 5.5;
+                const fontSize = data.cell.styles.fontSize || 8;
+                const fontName = data.cell.styles.font || 'helvetica';
+                const fontStyle = data.cell.styles.fontStyle || 'normal';
+                const factor = doc.getLineHeightFactor ? doc.getLineHeightFactor() : 1.15;
+                const lineH = (fontSize * factor) / doc.internal.scaleFactor;
+                const startX = data.cell.x + data.cell.padding('left');
+                let curY = data.cell.y + data.cell.padding('top') + (fontSize / doc.internal.scaleFactor) * 0.85;
+
+                doc.setFont(fontName, fontStyle);
+                doc.setFontSize(fontSize);
+                doc.setTextColor(0, 0, 0);
+
+                lines.forEach((ln) => {
+                    if (ln.marker) doc.text(ln.marker, startX, curY);
+                    doc.text(ln.text, ln.indented ? startX + indentW : startX, curY);
+                    curY += lineH;
+                });
+            }
         });
 
         const renderSurveyReportPdf = (doc, src, isFirstPage) => {
@@ -512,7 +579,8 @@ createApp({
                     ['Harga bahan baku utama (per kg/ton/box/dll)', v(rep.harga_bahan_baku)],
                     ['Kontribusi produk Pura thd kebutuhan bahan baku / bln', v(rep.kontribusi_produk_pura)],
                     ['Supplier Utama', v(rep.supplier_utama)]
-                ]
+                ],
+                ...buildHangingIndentHooks(doc, 108, 1)
             });
 
             doc.autoTable({
@@ -536,7 +604,8 @@ createApp({
                 styles: { font: 'helvetica', fontSize: 8, cellPadding: 2.5, lineColor: [0, 0, 0], lineWidth: 0.2, textColor: [0, 0, 0] },
                 headStyles: { fillColor: [226, 232, 240], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'left', fontSize: 8.5 },
                 head: [['HASIL OBSERVASI (Kegiatan operasional Pabrik, Kantor, Gudang ketika Visit)']],
-                body: [[{ content: v(rep.observasi), styles: { minCellHeight: 22 } }]]
+                body: [[{ content: v(rep.observasi), styles: { minCellHeight: 22 } }]],
+                ...buildHangingIndentHooks(doc, 182, 0)
             });
 
             doc.autoTable({
@@ -544,7 +613,8 @@ createApp({
                 styles: { font: 'helvetica', fontSize: 8, cellPadding: 2.5, lineColor: [0, 0, 0], lineWidth: 0.2, textColor: [0, 0, 0] },
                 headStyles: { fillColor: [226, 232, 240], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'left', fontSize: 8.5 },
                 head: [['INFORMASI TAMBAHAN (apabila ada)']],
-                body: [[{ content: v(rep.informasi_tambahan), styles: { minCellHeight: 16 } }]]
+                body: [[{ content: v(rep.informasi_tambahan), styles: { minCellHeight: 16 } }]],
+                ...buildHangingIndentHooks(doc, 182, 0)
             });
 
             let yTtd = doc.lastAutoTable.finalY + 10;
