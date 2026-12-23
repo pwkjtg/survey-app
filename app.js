@@ -235,14 +235,14 @@ createApp({
             surveyor_unit: profile.unit || '',
             data_survey_report: { performa_pembayaran_buyer: '', performa_pembayaran_ket: '', omzet_per_bulan: '', observasi: '', informasi_tambahan: '' },
             data_kunjungan: {
-                mode: 'form',
+                mode: 'upload',
                 scan_file_b64: '',
                 bertemu_dengan: [{ nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }],
                 team_kunjungan: [{ nama: profile.name || '', jabatan: profile.unit || '', hp:'' }, { nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }],
                 permohonan_top_hari: '', permohonan_top_dasar: 'Barang / Invoice', mekanisme_pembayaran: [], jadwal_pickup_giro: '', note: ''
             },
             data_registrasi: {
-                mode: 'form',
+                mode: 'upload',
                 scan_file_b64: '',
                 jenis_pengajuan: 'Customer Baru',
                 lampiran: [],
@@ -267,19 +267,23 @@ createApp({
             const copy = JSON.parse(JSON.stringify(item));
             Object.assign(form, base, copy);
             form.data_survey_report = { ...base.data_survey_report, ...(copy.data_survey_report || {}) };
+            const kunjSrc = copy.data_kunjungan || {};
+            const hasDigitalKunj = (kunjSrc.bertemu_dengan || []).some(b => b && b.nama) || !!kunjSrc.permohonan_top_hari;
             form.data_kunjungan = {
                 ...base.data_kunjungan,
-                ...(copy.data_kunjungan || {}),
-                mode: (copy.data_kunjungan && copy.data_kunjungan.mode) ? copy.data_kunjungan.mode : (copy.data_kunjungan?.scan_file_b64 ? 'upload' : 'form'),
-                scan_file_b64: copy.data_kunjungan?.scan_file_b64 || ''
+                ...kunjSrc,
+                mode: kunjSrc.mode ? kunjSrc.mode : (kunjSrc.scan_file_b64 ? 'upload' : (hasDigitalKunj ? 'form' : 'upload')),
+                scan_file_b64: kunjSrc.scan_file_b64 || ''
             };
+            const regSrc = copy.data_registrasi || {};
+            const hasDigitalReg = !!(regSrc.jenis_usaha || regSrc.npwp_sppkp || regSrc.nama_pemilik || regSrc.detail_order_po);
             form.data_registrasi = {
                 ...base.data_registrasi,
-                ...(copy.data_registrasi || {}),
-                mode: (copy.data_registrasi && copy.data_registrasi.mode) ? copy.data_registrasi.mode : (copy.data_registrasi?.scan_file_b64 ? 'upload' : 'form'),
-                scan_file_b64: copy.data_registrasi?.scan_file_b64 || '',
-                lampiran: Array.isArray(copy.data_registrasi?.lampiran) ? copy.data_registrasi.lampiran : [],
-                lampiran_files_b64: (copy.data_registrasi?.lampiran_files_b64 && typeof copy.data_registrasi.lampiran_files_b64 === 'object') ? copy.data_registrasi.lampiran_files_b64 : {}
+                ...regSrc,
+                mode: regSrc.mode ? regSrc.mode : (regSrc.scan_file_b64 ? 'upload' : (hasDigitalReg ? 'form' : 'upload')),
+                scan_file_b64: regSrc.scan_file_b64 || '',
+                lampiran: Array.isArray(regSrc.lampiran) ? regSrc.lampiran : [],
+                lampiran_files_b64: (regSrc.lampiran_files_b64 && typeof regSrc.lampiran_files_b64 === 'object') ? regSrc.lampiran_files_b64 : {}
             };
             form.foto_dokumentasi_b64 = Array.isArray(copy.foto_dokumentasi_b64) ? copy.foto_dokumentasi_b64 : [];
             activeTab.value = 'report';

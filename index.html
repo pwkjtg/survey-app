@@ -345,21 +345,21 @@
                         <p class="text-[11px] text-slate-400 mt-0.5">Ketik langsung di form digital, atau upload foto/scan form kertas yang sudah TTD &amp; stempel basah Customer.</p>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button" @click="form.data_kunjungan.mode = 'form'"
-                                :class="(form.data_kunjungan.mode || 'form') === 'form' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
-                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
-                            <i class="fas fa-keyboard"></i> Isi Form Digital
-                        </button>
                         <button type="button" @click="form.data_kunjungan.mode = 'upload'"
-                                :class="form.data_kunjungan.mode === 'upload' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
+                                :class="(form.data_kunjungan.mode || 'upload') === 'upload' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
                                 class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
                             <i class="fas fa-file-upload"></i> Upload Scan / Foto
+                        </button>
+                        <button type="button" @click="form.data_kunjungan.mode = 'form'"
+                                :class="form.data_kunjungan.mode === 'form' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
+                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-keyboard"></i> Isi Form Digital
                         </button>
                     </div>
                 </div>
 
                 <!-- Mode Upload Scan Fisik -->
-                <div v-if="form.data_kunjungan.mode === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                <div v-if="(form.data_kunjungan.mode || 'upload') === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
                         <div>
                             <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest">Upload Form Kunjungan Fisik (TTD &amp; Stempel)</h4>
@@ -445,21 +445,21 @@
                         <p class="text-[11px] text-slate-400 mt-0.5">Ketik langsung di form digital, atau upload foto/scan form kertas yang sudah TTD &amp; stempel basah Customer.</p>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button" @click="form.data_registrasi.mode = 'form'"
-                                :class="(form.data_registrasi.mode || 'form') === 'form' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
-                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
-                            <i class="fas fa-keyboard"></i> Isi Form Digital
-                        </button>
                         <button type="button" @click="form.data_registrasi.mode = 'upload'"
-                                :class="form.data_registrasi.mode === 'upload' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
+                                :class="(form.data_registrasi.mode || 'upload') === 'upload' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
                                 class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
                             <i class="fas fa-file-upload"></i> Upload Scan / Foto
+                        </button>
+                        <button type="button" @click="form.data_registrasi.mode = 'form'"
+                                :class="form.data_registrasi.mode === 'form' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
+                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-keyboard"></i> Isi Form Digital
                         </button>
                     </div>
                 </div>
 
                 <!-- Mode Upload Scan Fisik Form Registrasi -->
-                <div v-if="form.data_registrasi.mode === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                <div v-if="(form.data_registrasi.mode || 'upload') === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
                         <div>
                             <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">Upload Form Registrasi / Update Fisik (TTD &amp; Stempel)</h4>
