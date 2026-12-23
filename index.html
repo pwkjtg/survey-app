@@ -32,6 +32,8 @@
     </script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <style>
         body { font-family: 'Figtree', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -71,7 +73,7 @@
                         title="Segarkan Aplikasi">
                     <i class="fas fa-sync-alt text-sm"></i>
                 </button>
-                <button type="button" @click="showProfileModal = true"
+                <button type="button" @click="openProfileModal"
                         class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1.5 transition">
                     <i class="fas fa-user-circle"></i>
                     <span class="max-w-[110px] truncate uppercase">{{ profile.name || 'Set Profil' }}</span>
@@ -96,7 +98,7 @@
                         <i class="fas fa-mobile-alt text-emerald-600"></i> Draft Tersimpan di Perangkat Ini
                     </h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Isi form di mana saja (aman tanpa koneksi server kantor). Setelah selesai, klik <b>Kirim / Export</b> lalu import di aplikasi kantor.
+                        Isi form di mana saja (offline-ready). Bisa langsung <b>Cetak / Share PDF</b> dari HP, atau klik <b>Export .JSON</b> untuk di-import ke server kantor.
                     </p>
                 </div>
                 <button type="button" @click="openNewForm"
@@ -137,19 +139,47 @@
                         </div>
                     </div>
 
-                    <div class="pl-3 flex gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
-                        <button type="button" @click="editDraft(item)"
-                                class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-900 text-blue-300 rounded-xl text-xs font-bold active:scale-95 transition">
-                            <i class="fas fa-edit mr-1"></i> Edit
-                        </button>
-                        <button type="button" @click="exportPaket(item)"
-                                class="flex-[1.4] py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black active:scale-95 transition shadow-sm">
-                            <i class="fas fa-share-square mr-1"></i> Kirim / Export
-                        </button>
-                        <button type="button" @click="deleteDraft(item.localId)"
-                                class="w-10 py-2.5 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-xl text-xs font-bold active:scale-95 transition">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
+                    <div class="pl-3 space-y-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
+                        <!-- Baris 1: Edit, PDF All, Export JSON, Hapus -->
+                        <div class="flex gap-1.5">
+                            <button type="button" @click="editDraft(item)"
+                                    class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-blue-300 rounded-xl text-[11px] font-bold active:scale-95 transition flex items-center justify-center gap-1">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button type="button" @click="cetakPdfLapangan(item, 'all')"
+                                    class="flex-[1.3] py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1"
+                                    title="Buat & Bagikan PDF Lengkap (Semua Form + Foto)">
+                                <i class="fas fa-file-pdf"></i> PDF All
+                            </button>
+                            <button type="button" @click="exportPaket(item)"
+                                    class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold active:scale-95 transition shadow-sm flex items-center justify-center gap-1"
+                                    title="Export .JSON untuk Import ke Server Kantor">
+                                <i class="fas fa-share-square"></i> .JSON
+                            </button>
+                            <button type="button" @click="deleteDraft(item.localId)"
+                                    class="w-9 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-xl text-xs font-bold active:scale-95 transition flex items-center justify-center shrink-0">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                        <!-- Baris 2: PDF Per Form -->
+                        <div class="grid grid-cols-4 gap-1">
+                            <button type="button" @click="cetakPdfLapangan(item, 'report')"
+                                    class="py-1.5 px-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg text-[10px] font-bold truncate active:scale-95 transition">
+                                Report
+                            </button>
+                            <button type="button" @click="cetakPdfLapangan(item, 'kunjungan')"
+                                    class="py-1.5 px-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg text-[10px] font-bold truncate active:scale-95 transition">
+                                Kunjungan
+                            </button>
+                            <button type="button" @click="cetakPdfLapangan(item, 'registrasi')"
+                                    class="py-1.5 px-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 rounded-lg text-[10px] font-bold truncate active:scale-95 transition">
+                                Registrasi
+                            </button>
+                            <button type="button" @click="cetakPdfLapangan(item, 'dokumentasi')"
+                                    class="py-1.5 px-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-[10px] font-bold truncate active:scale-95 transition">
+                                Foto
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -479,24 +509,66 @@
                 </div>
             </div>
 
-            <!-- TOMBOL SIMPAN DRAFT -->
-            <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                <button type="button" @click="showForm = false" class="sm:flex-1 py-3.5 bg-slate-200 dark:bg-slate-700 rounded-2xl font-bold text-sm">Batal</button>
-                <button type="button" @click="saveDraft" class="sm:flex-[2] py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-sm shadow-lg active:scale-95 transition">
-                    <i class="fas fa-save mr-1"></i> SIMPAN DRAFT DI PERANGKAT
-                </button>
+            <!-- TOMBOL CETAK PDF & SIMPAN DRAFT -->
+            <div class="space-y-2.5 pt-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" @click="cetakPdfLapangan(null, activeTab)"
+                            class="py-3 px-4 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-2xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>PDF Tab Aktif ({{ activeTab === 'report' ? 'Survey Report' : (activeTab === 'kunjungan' ? 'Kunjungan' : (activeTab === 'registrasi' ? 'Registrasi' : 'Dokumentasi')) }})</span>
+                    </button>
+                    <button type="button" @click="cetakPdfLapangan(null, 'all')"
+                            class="py-3 px-4 bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 rounded-2xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>Buat / Share PDF Lengkap (Gabung)</span>
+                    </button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button type="button" @click="showForm = false" class="sm:flex-1 py-3.5 bg-slate-200 dark:bg-slate-700 rounded-2xl font-bold text-sm">Batal</button>
+                    <button type="button" @click="saveDraft" class="sm:flex-[2] py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-sm shadow-lg active:scale-95 transition">
+                        <i class="fas fa-save mr-1"></i> SIMPAN DRAFT DI PERANGKAT
+                    </button>
+                </div>
             </div>
         </template>
     </main>
 
-    <!-- MODAL PROFIL SURVEYOR -->
-    <div v-if="showProfileModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" @click.self="showProfileModal = false">
-        <div class="bg-white dark:bg-dark-800 w-full max-w-sm rounded-3xl p-6 space-y-4 shadow-2xl">
-            <h3 class="font-black text-base uppercase">Profil Surveyor (Sekali Isi)</h3>
+    <!-- MODAL PROFIL & TTD SURVEYOR -->
+    <div v-if="showProfileModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" @click.self="showProfileModal = false">
+        <div class="bg-white dark:bg-dark-800 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base uppercase">Profil &amp; TTD Surveyor</h3>
+                <button type="button" @click="showProfileModal = false" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center">✕</button>
+            </div>
             <div><label class="field-lbl">Nama Lengkap</label><input type="text" v-model="profile.name" placeholder="NAMA SURVEYOR" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl uppercase"></div>
-            <div><label class="field-lbl">Email Kantor (Opsional)</label><input type="email" v-model="profile.email" placeholder="nama@kudus.puragroup.com" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl"></div>
-            <div><label class="field-lbl">Divisi / Unit</label><input type="text" v-model="profile.unit" placeholder="COLLECTOR / SALES" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl uppercase"></div>
-            <button type="button" @click="saveProfile" class="w-full py-3 bg-emerald-600 text-white font-black rounded-xl">Simpan Profil</button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="field-lbl">Email Kantor (Opsional)</label><input type="email" v-model="profile.email" placeholder="nama@kudus.puragroup.com" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl"></div>
+                <div><label class="field-lbl">Divisi / Unit</label><input type="text" v-model="profile.unit" placeholder="COLLECTOR / SALES" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl uppercase"></div>
+            </div>
+
+            <!-- Tanda Tangan untuk PDF -->
+            <div class="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-700">
+                <div class="flex items-center justify-between">
+                    <label class="field-lbl !mb-0">Tanda Tangan Surveyor (Untuk PDF)</label>
+                    <div class="flex gap-1.5">
+                        <label class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold cursor-pointer">
+                            <i class="fas fa-upload mr-1"></i> Upload PNG
+                            <input type="file" accept="image/*" @change="uploadTtdProfile" class="hidden">
+                        </label>
+                        <button type="button" @click="clearTtdCanvas" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[10px] font-bold">Hapus</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl border-2 border-dashed border-slate-300 overflow-hidden relative">
+                    <canvas id="slTtdCanvas" width="360" height="130" class="w-full h-[130px] block cursor-crosshair" style="touch-action: none;"
+                            @mousedown="startSigDraw" @mousemove="moveSigDraw" @mouseup="endSigDraw" @mouseleave="endSigDraw"
+                            @touchstart.prevent="startSigDraw" @touchmove.prevent="moveSigDraw" @touchend="endSigDraw"></canvas>
+                    <span v-if="!profile.ttd && !hasDrawnSig" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-300 font-bold">
+                        Coret tanda tangan di sini atau klik Upload PNG
+                    </span>
+                </div>
+            </div>
+
+            <button type="button" @click="saveProfile" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow-md">Simpan Profil &amp; TTD</button>
         </div>
     </div>
 </div>
@@ -507,445 +579,7 @@
     <i class="fas fa-download"></i> Instal Aplikasi
 </button>
 
-<script>
-const { createApp, ref, reactive, onMounted } = Vue;
-
-// IndexedDB Helper (Kapasitas Besar untuk Foto & PDF Offline)
-const DB_NAME = 'PuraSurveyLapanganDB';
-const STORE_NAME = 'drafts';
-const openIDB = () => new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = (e) => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'localId' });
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-});
-const idbGetAll = async () => {
-    const db = await openIDB();
-    return new Promise((res, rej) => {
-        const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => res((req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
-        req.onerror = () => rej(req.error);
-    });
-};
-const idbPut = async (obj) => {
-    const db = await openIDB();
-    return new Promise((res, rej) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(JSON.parse(JSON.stringify(obj)));
-        tx.oncomplete = () => res(true);
-        tx.onerror = () => rej(tx.error);
-    });
-};
-const idbDelete = async (id) => {
-    const db = await openIDB();
-    return new Promise((res, rej) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(id);
-        tx.oncomplete = () => res(true);
-        tx.onerror = () => rej(tx.error);
-    });
-};
-
-createApp({
-    setup() {
-        const today = new Date().toISOString().split('T')[0];
-        const isDark = ref(localStorage.getItem('sl_dark') === '1');
-        const isLoading = ref(false);
-        const loadingMessage = ref('Memproses...');
-        const showForm = ref(false);
-        const activeTab = ref('report');
-        const draftList = ref([]);
-        const showProfileModal = ref(false);
-
-        const savedProf = JSON.parse(localStorage.getItem('sl_profile') || '{}');
-        const profile = reactive({
-            name: savedProf.name || '',
-            email: savedProf.email || '',
-            unit: savedProf.unit || 'COLLECTOR'
-        });
-
-        const toggleDark = () => {
-            isDark.value = !isDark.value;
-            document.documentElement.classList.toggle('dark', isDark.value);
-            localStorage.setItem('sl_dark', isDark.value ? '1' : '0');
-        };
-        const saveProfile = () => {
-            profile.name = (profile.name || '').toUpperCase().trim();
-            profile.unit = (profile.unit || '').toUpperCase().trim();
-            localStorage.setItem('sl_profile', JSON.stringify(profile));
-            showProfileModal.value = false;
-        };
-
-        const reportFieldsPart1 = [
-            { key: 'line_of_biz', label: 'Line of Biz' },
-            { key: 'lama_operasional', label: 'Lama Operasional' },
-            { key: 'status_kepemilikan', label: 'Status Kepemilikan Lokasi' },
-            { key: 'perkiraan_modal', label: 'Perkiraan Modal (Disetor)' },
-            { key: 'perkiraan_total_asset', label: 'Perkiraan Total Asset' },
-            { key: 'pemegang_saham_mayoritas', label: 'Pemegang Saham Mayoritas' },
-            { key: 'jumlah_karyawan', label: 'Jumlah Karyawan' },
-            { key: 'merk_produk', label: 'Merk Produk' },
-            { key: 'wilayah_pemasaran', label: 'Wilayah Pemasaran' },
-            { key: 'pembeli_utama', label: 'Pembeli Utama & % Kontribusi' },
-            { key: 'industri_pembeli', label: 'Industri Pembeli' },
-            { key: 'top_untuk_pembeli', label: 'TOP untuk Pembeli' }
-        ];
-        const reportFieldsPart2 = [
-            { key: 'kapasitas_produksi', label: 'Kapasitas Maksimal Produksi / Bln' },
-            { key: 'jumlah_mesin', label: 'Jumlah Mesin Produksi' },
-            { key: 'utilisasi_produksi', label: 'Utilisasi Produksi / Bln' },
-            { key: 'harga_jual_produk', label: 'Harga Jual Produk' },
-            { key: 'posisi_produk_pasar', label: 'Posisi Produk di Pasar' },
-            { key: 'tren_penjualan', label: 'Tren Penjualan (YoY & %)' },
-            { key: 'bahan_baku_utama', label: 'Bahan Baku Utama' },
-            { key: 'konsumsi_bahan_baku', label: 'Konsumsi Bahan Baku / Bln' },
-            { key: 'harga_bahan_baku', label: 'Harga Bahan Baku Utama' },
-            { key: 'kontribusi_produk_pura', label: 'Kontribusi Produk Pura / Bln' },
-            { key: 'supplier_utama', label: 'Supplier Utama' }
-        ];
-        const regFields = [
-            { key: 'jenis_usaha', label: 'Jenis Usaha' },
-            { key: 'alamat_kantor', label: 'Alamat Kantor (HO)', wide: true },
-            { key: 'kota_kantor', label: 'Kota Kantor' },
-            { key: 'alamat_kirim_barang', label: 'Alamat Kirim Barang', wide: true },
-            { key: 'alamat_kirim_invoice', label: 'Alamat Kirim Invoice', wide: true },
-            { key: 'presiden_direktur', label: 'Presiden Direktur' },
-            { key: 'pic_purchasing', label: 'PIC Purchasing' },
-            { key: 'pic_keuangan', label: 'PIC Keuangan' },
-            { key: 'pic_admin', label: 'PIC Admin' },
-            { key: 'npwp_sppkp', label: 'NPWP / SPPKP' },
-            { key: 'telepon', label: 'Telepon' },
-            { key: 'email_perusahaan', label: 'Email Perusahaan' },
-            { key: 'nama_pemilik', label: 'Nama Pemilik / Owner' },
-            { key: 'hp_pemilik', label: 'No. HP Pemilik' },
-            { key: 'nik_pemilik', label: 'NIK Pemilik' },
-            { key: 'detail_order_po', label: 'Detail Order / PO', wide: true },
-            { key: 'nilai_order_po', label: 'Nilai Order / PO' },
-            { key: 'top_order', label: 'TOP Order' },
-            { key: 'via_bank', label: 'Via Bank' }
-        ];
-        const daftarLampiran = [
-            'Copy Akte Perusahaan', 'Copy SIUP / TDP', 'Copy NPWP Perusahaan', 'Copy SPPKP / SKT',
-            'Copy KTP Pemilik / Direktur', 'Copy KK (customer perorangan)', 'Copy Surat keterangan Merk',
-            'Copy NPWP Pribadi', 'Laporan/Informasi Keuangan: Sendiri/ Parent co.', 'Rekening Koran'
-        ];
-
-        const makeEmptyForm = () => ({
-            localId: null,
-            kode_customer: '-',
-            nama_customer: '',
-            alamat_visit: '',
-            tanggal_visit: today,
-            pic_customer: '',
-            surveyor_name: profile.name || '',
-            surveyor_email: profile.email || '',
-            surveyor_unit: profile.unit || '',
-            data_survey_report: { performa_pembayaran_buyer: '', performa_pembayaran_ket: '', omzet_per_bulan: '', observasi: '', informasi_tambahan: '' },
-            data_kunjungan: {
-                mode: 'form',
-                scan_file_b64: '',
-                bertemu_dengan: [{ nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }],
-                team_kunjungan: [{ nama: profile.name || '', jabatan: profile.unit || '', hp:'' }, { nama:'', jabatan:'', hp:'' }, { nama:'', jabatan:'', hp:'' }],
-                permohonan_top_hari: '', permohonan_top_dasar: 'Barang / Invoice', mekanisme_pembayaran: [], jadwal_pickup_giro: '', note: ''
-            },
-            data_registrasi: { jenis_pengajuan: 'Customer Baru', lampiran: [], lampiran_files_b64: {}, catatan: '', diajukan_oleh: profile.name || '' },
-            foto_dokumentasi_b64: []
-        });
-
-        const form = reactive(makeEmptyForm());
-
-        const openNewForm = () => {
-            Object.assign(form, makeEmptyForm());
-            activeTab.value = 'report';
-            showForm.value = true;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        const editDraft = (item) => {
-            const base = makeEmptyForm();
-            const copy = JSON.parse(JSON.stringify(item));
-            Object.assign(form, base, copy);
-            form.data_survey_report = { ...base.data_survey_report, ...(copy.data_survey_report || {}) };
-            form.data_kunjungan = {
-                ...base.data_kunjungan,
-                ...(copy.data_kunjungan || {}),
-                mode: (copy.data_kunjungan && copy.data_kunjungan.mode) ? copy.data_kunjungan.mode : (copy.data_kunjungan?.scan_file_b64 ? 'upload' : 'form'),
-                scan_file_b64: copy.data_kunjungan?.scan_file_b64 || ''
-            };
-            form.data_registrasi = {
-                ...base.data_registrasi,
-                ...(copy.data_registrasi || {}),
-                lampiran: Array.isArray(copy.data_registrasi?.lampiran) ? copy.data_registrasi.lampiran : [],
-                lampiran_files_b64: (copy.data_registrasi?.lampiran_files_b64 && typeof copy.data_registrasi.lampiran_files_b64 === 'object') ? copy.data_registrasi.lampiran_files_b64 : {}
-            };
-            form.foto_dokumentasi_b64 = Array.isArray(copy.foto_dokumentasi_b64) ? copy.foto_dokumentasi_b64 : [];
-            activeTab.value = 'report';
-            showForm.value = true;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        const loadDrafts = async () => { draftList.value = await idbGetAll(); };
-
-        const saveDraft = async () => {
-            if (!form.nama_customer.trim()) return alert('⚠️ Nama Customer wajib diisi!');
-            if (!form.localId) form.localId = 'sl_' + Date.now();
-            form.nama_customer = form.nama_customer.toUpperCase().trim();
-            form.updatedAt = Date.now();
-            await idbPut(form);
-            await loadDrafts();
-            showForm.value = false;
-            alert('✅ Draft tersimpan aman di memori perangkat!');
-        };
-
-        const deleteDraft = async (id) => {
-            if (!confirm('Hapus draft ini dari perangkat?')) return;
-            await idbDelete(id);
-            await loadDrafts();
-        };
-
-        const compressImageToDataUrl = (file, maxDim = 1000, quality = 0.72) => new Promise((resolve, reject) => {
-            const rd = new FileReader();
-            rd.onload = (ev) => {
-                const img = new Image();
-                img.onload = () => {
-                    let w = img.width, h = img.height;
-                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
-                    else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
-                    const c = document.createElement('canvas'); c.width = w; c.height = h;
-                    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-                    ctx.drawImage(img, 0, 0, w, h);
-                    resolve(c.toDataURL('image/jpeg', quality));
-                };
-                img.onerror = reject; img.src = ev.target.result;
-            };
-            rd.onerror = reject; rd.readAsDataURL(file);
-        });
-
-        const uploadFotoLokal = async (e) => {
-            const files = Array.from(e.target.files || []);
-            if (!files.length) return;
-            isLoading.value = true; loadingMessage.value = 'Mengompres foto...';
-            try {
-                for (const f of files) {
-                    const dataUrl = await compressImageToDataUrl(f, 1000, 0.72);
-                    form.foto_dokumentasi_b64.push(dataUrl);
-                }
-            } finally { isLoading.value = false; e.target.value = ''; }
-        };
-
-        const uploadLampiranLokal = async (e, jenisLamp) => {
-            const files = Array.from(e.target.files || []);
-            if (!files.length) return;
-            isLoading.value = true; loadingMessage.value = `Mengompres ${jenisLamp} ke PDF...`;
-            try {
-                const { PDFDocument } = window.PDFLib;
-                const merged = await PDFDocument.create();
-                for (const f of files) {
-                    if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
-                        const doc = await PDFDocument.load(await f.arrayBuffer());
-                        const pgs = await merged.copyPages(doc, doc.getPageIndices());
-                        pgs.forEach(p => merged.addPage(p));
-                    } else if (f.type.startsWith('image/')) {
-                        const dataUrl = await compressImageToDataUrl(f, 1300, 0.74);
-                        const bin = atob(dataUrl.split(',')[1]);
-                        const bytes = new Uint8Array(bin.length);
-                        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                        const jpg = await merged.embedJpg(bytes);
-                        const page = merged.addPage(jpg.width > jpg.height ? [841.89, 595.28] : [595.28, 841.89]);
-                        const { width, height } = page.getSize();
-                        const ratio = Math.min((width - 40) / jpg.width, (height - 40) / jpg.height);
-                        page.drawImage(jpg, { x: (width - jpg.width * ratio) / 2, y: (height - jpg.height * ratio) / 2, width: jpg.width * ratio, height: jpg.height * ratio });
-                    }
-                }
-                const outBytes = await merged.save({ useObjectStreams: false });
-                let b64 = ''; const chunk = 0x8000;
-                for (let i = 0; i < outBytes.length; i += chunk) b64 += String.fromCharCode.apply(null, outBytes.subarray(i, i + chunk));
-                form.data_registrasi.lampiran_files_b64[jenisLamp] = 'data:application/pdf;base64,' + btoa(b64);
-                if (!form.data_registrasi.lampiran.includes(jenisLamp)) form.data_registrasi.lampiran.push(jenisLamp);
-            } catch (err) { alert('❌ Gagal memproses lampiran.'); }
-            finally { isLoading.value = false; e.target.value = ''; }
-        };
-
-        const uploadKunjunganLokal = async (e) => {
-            const files = Array.from(e.target.files || []);
-            if (!files.length) return;
-            isLoading.value = true; loadingMessage.value = 'Mengompres Form Kunjungan ke PDF...';
-            try {
-                const { PDFDocument } = window.PDFLib;
-                const merged = await PDFDocument.create();
-                for (const f of files) {
-                    if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
-                        const doc = await PDFDocument.load(await f.arrayBuffer());
-                        const pgs = await merged.copyPages(doc, doc.getPageIndices());
-                        pgs.forEach(p => merged.addPage(p));
-                    } else if (f.type.startsWith('image/')) {
-                        const dataUrl = await compressImageToDataUrl(f, 1300, 0.74);
-                        const bin = atob(dataUrl.split(',')[1]);
-                        const bytes = new Uint8Array(bin.length);
-                        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                        const jpg = await merged.embedJpg(bytes);
-                        const page = merged.addPage(jpg.width > jpg.height ? [841.89, 595.28] : [595.28, 841.89]);
-                        const { width, height } = page.getSize();
-                        const ratio = Math.min((width - 40) / jpg.width, (height - 40) / jpg.height);
-                        page.drawImage(jpg, { x: (width - jpg.width * ratio) / 2, y: (height - jpg.height * ratio) / 2, width: jpg.width * ratio, height: jpg.height * ratio });
-                    }
-                }
-                const outBytes = await merged.save({ useObjectStreams: false });
-                let b64 = ''; const chunk = 0x8000;
-                for (let i = 0; i < outBytes.length; i += chunk) b64 += String.fromCharCode.apply(null, outBytes.subarray(i, i + chunk));
-                form.data_kunjungan.scan_file_b64 = 'data:application/pdf;base64,' + btoa(b64);
-                form.data_kunjungan.mode = 'upload';
-            } catch (err) { alert('❌ Gagal memproses file Form Kunjungan.'); }
-            finally { isLoading.value = false; e.target.value = ''; }
-        };
-
-        const applyListFormat = (fieldKey, mode) => {
-            const raw = String(form.data_survey_report[fieldKey] || '');
-            if (!raw.trim()) { form.data_survey_report[fieldKey] = mode === 'bullet' ? '• ' : (mode === 'number' ? '1. ' : ''); return; }
-            let n = 1;
-            form.data_survey_report[fieldKey] = raw.split('\n').map(l => {
-                const c = l.replace(/^\s*(?:•|-|\*|\d+\.)\s*/, '');
-                if (!c.trim()) return '';
-                return mode === 'bullet' ? `• ${c}` : (mode === 'number' ? `${n++}. ${c}` : c);
-            }).join('\n');
-        };
-        const handleListEnter = (e, fieldKey) => {
-            const el = e.target, val = String(form.data_survey_report[fieldKey] || '');
-            const start = el.selectionStart, end = el.selectionEnd;
-            const lineStart = val.lastIndexOf('\n', start - 1) + 1;
-            const cur = val.slice(lineStart, start);
-            const nm = cur.match(/^(\s*)(\d+)\.\s(.*)$/), bm = cur.match(/^(\s*)(•|-)\s(.*)$/);
-            if (!nm && !bm) return;
-            e.preventDefault();
-            let ins = '', from = start;
-            if (nm) { if (!nm[3].trim()) from = lineStart; else ins = `\n${nm[1]}${parseInt(nm[2],10)+1}. `; }
-            else { if (!bm[3].trim()) from = lineStart; else ins = `\n${bm[1]}${bm[2]} `; }
-            form.data_survey_report[fieldKey] = val.slice(0, from) + ins + val.slice(end);
-            setTimeout(() => { el.selectionStart = el.selectionEnd = from + ins.length; }, 0);
-        };
-
-        const exportPaket = async (item) => {
-            const safeName = String(item.nama_customer || 'Customer').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 35);
-            const fname = `Survey_${safeName}_${item.tanggal_visit}.json`;
-            const payload = JSON.stringify({ app: 'PURA_SURVEY_LAPANGAN', version: 1, paket: item });
-            const blob = new Blob([payload], { type: 'application/json' });
-            const file = new File([blob], fname, { type: 'application/json' });
-
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({ files: [file], title: fname, text: `Paket Survey: ${item.nama_customer}` });
-                    return;
-                } catch (e) { if (e && e.name === 'AbortError') return; }
-            }
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = fname;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 5000);
-        };
-
-        onMounted(async () => {
-            if (isDark.value) document.documentElement.classList.add('dark');
-            await loadDrafts();
-            if (!profile.name) showProfileModal.value = true;
-        });
-
-        return {
-            isDark, toggleDark, isLoading, loadingMessage, showForm, activeTab, draftList, showProfileModal, profile, saveProfile,
-            reportFieldsPart1, reportFieldsPart2, regFields, daftarLampiran, form, openNewForm, editDraft, saveDraft, deleteDraft,
-            uploadFotoLokal, uploadLampiranLokal, uploadKunjunganLokal, applyListFormat, handleListEnter, exportPaket
-        };
-    }
-}).mount('#app');
-
-// =========================================================
-// 1. CEK UPDATE OTOMATIS DARI sw.js DI GITHUB (ANTI-CACHE)
-// =========================================================
-const SL_VER_KEY = 'pura_survey_lapangan_version';
-
-if (navigator.onLine) {
-    fetch('./sw.js?t=' + Date.now(), { cache: 'no-store' })
-        .then((r) => r.text())
-        .then((txt) => {
-            const mVer = txt.match(/CACHE_NAME\s*=\s*['"]survey-lapangan-(.*?)['"]/);
-            const mDate = txt.match(/CACHE_DATE\s*=\s*['"](.*?)['"]/);
-            if (!mVer) return;
-
-            const latestVer = mVer[1].trim();
-            const latestDate = mDate ? mDate[1].trim() : '-';
-
-            const tempelVersi = () => {
-                document.querySelectorAll('.sl-version-text').forEach((el) => el.textContent = latestVer);
-                document.querySelectorAll('.sl-date-text').forEach((el) => el.textContent = latestDate);
-            };
-            tempelVersi();
-            setTimeout(tempelVersi, 600);
-
-            const savedVer = localStorage.getItem(SL_VER_KEY);
-            if (!savedVer) {
-                localStorage.setItem(SL_VER_KEY, latestVer);
-            } else if (savedVer !== latestVer) {
-                localStorage.setItem(SL_VER_KEY, latestVer);
-                const reloadFresh = () => {
-                    const url = new URL(window.location.href);
-                    url.searchParams.set('v', latestVer + '_' + Date.now());
-                    window.location.replace(url.toString());
-                };
-                if ('caches' in window) {
-                    caches.keys()
-                        .then((names) => Promise.all(names.map((n) => caches.delete(n))))
-                        .finally(reloadFresh);
-                } else {
-                    reloadFresh();
-                }
-            }
-        })
-        .catch(() => {});
-}
-
-// =========================================================
-// 2. DAFTARKAN SERVICE WORKER (AUTO-RELOAD SAAT UPDATE)
-// =========================================================
-if ('serviceWorker' in navigator) {
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) {
-            refreshing = true;
-            window.location.reload();
-        }
-    });
-
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' })
-            .then((reg) => { reg.update(); })
-            .catch((err) => console.warn('SW gagal daftar:', err));
-    });
-}
-
-// =========================================================
-// 3. TOMBOL INSTAL PWA DI HP
-// =========================================================
-let deferredSLPrompt = null;
-const btnInstallSL = document.getElementById('btn-install-sl');
-
-window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredSLPrompt = e;
-    if (btnInstallSL) btnInstallSL.classList.remove('hidden');
-});
-
-function installSurveyApp() {
-    if (!deferredSLPrompt) return;
-    btnInstallSL.classList.add('hidden');
-    deferredSLPrompt.prompt();
-    deferredSLPrompt.userChoice.finally(() => { deferredSLPrompt = null; });
-}
-
-window.addEventListener('appinstalled', () => {
-    if (btnInstallSL) btnInstallSL.classList.add('hidden');
-});
-</script>
+<!-- Logika Aplikasi Terpisah -->
+<script src="./app.js"></script>
 </body>
 </html>

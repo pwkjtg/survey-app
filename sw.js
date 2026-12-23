@@ -2,17 +2,20 @@
 // FILE: sw.js (Service Worker Auto-Update GitHub Pages)
 // Naikkan versi CACHE_NAME setiap kali push update ke GitHub
 // =========================================================
-const CACHE_NAME = 'survey-lapangan-v1.0.3';
+const CACHE_NAME = 'survey-lapangan-v1.0.5';
 const CACHE_DATE = '23 Des 2026';
 
 const CORE_ASSETS = [
     './',
     './index.html',
+    './app.js',
     './manifest.json',
     './icon-192.png',
     './icon-512.png',
     'https://unpkg.com/vue@3/dist/vue.global.js',
     'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',
     'https://cdn.tailwindcss.com',
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
 ];
