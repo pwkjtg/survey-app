@@ -139,27 +139,28 @@
                     </div>
 
                     <div class="pl-3 space-y-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
-                        <!-- Baris 1: Edit, PDF All, Export JSON, Hapus -->
+                        <!-- Baris 1: Edit, Download PDF Lengkap, Hapus -->
                         <div class="flex gap-1.5">
                             <button type="button" @click="editDraft(item)"
                                     class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-blue-300 rounded-xl text-[11px] font-bold active:scale-95 transition flex items-center justify-center gap-1">
                                 <i class="fas fa-edit"></i> Edit
                             </button>
                             <button type="button" @click="cetakPdfLapangan(item, 'all')"
-                                    class="flex-[1.3] py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1"
-                                    title="Buat & Bagikan PDF Lengkap (Semua Form + Foto)">
-                                <i class="fas fa-file-pdf"></i> PDF All
-                            </button>
-                            <button type="button" @click="exportPaket(item)"
-                                    class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold active:scale-95 transition shadow-sm flex items-center justify-center gap-1"
-                                    title="Export .JSON untuk Import ke Server Kantor">
-                                <i class="fas fa-share-square"></i> .JSON
+                                    class="flex-[1.5] py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1"
+                                    title="Download / Bagikan PDF Lengkap">
+                                <i class="fas fa-file-pdf"></i> Download PDF All
                             </button>
                             <button type="button" @click="deleteDraft(item.localId)"
                                     class="w-9 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-xl text-xs font-bold active:scale-95 transition flex items-center justify-center shrink-0">
                                 <i class="fas fa-trash-alt"></i>
                             </button>
                         </div>
+                        <!-- Baris 2: Kirim Data ke Server Kantor -->
+                        <button type="button" @click="exportPaket(item)"
+                                class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5"
+                                title="Export file .JSON untuk di-import ke Database Kantor">
+                            <i class="fas fa-paper-plane"></i> Kirim Data ke Kantor (File .JSON)
+                        </button>
                         <!-- Baris 2: PDF Per Form -->
                         <div class="grid grid-cols-4 gap-1">
                             <button type="button" @click="cetakPdfLapangan(item, 'report')"
@@ -508,26 +509,53 @@
                 </div>
             </div>
 
-            <!-- TOMBOL CETAK PDF & SIMPAN DRAFT -->
-            <div class="space-y-2.5 pt-2">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button type="button" @click="cetakPdfLapangan(null, activeTab)"
-                            class="py-3 px-4 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-2xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2">
-                        <i class="fas fa-file-pdf"></i>
-                        <span>PDF Tab Aktif ({{ activeTab === 'report' ? 'Survey Report' : (activeTab === 'kunjungan' ? 'Kunjungan' : (activeTab === 'registrasi' ? 'Registrasi' : 'Dokumentasi')) }})</span>
-                    </button>
-                    <button type="button" @click="cetakPdfLapangan(null, 'all')"
-                            class="py-3 px-4 bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 rounded-2xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2">
-                        <i class="fas fa-file-pdf"></i>
-                        <span>Buat / Share PDF Lengkap (Gabung)</span>
-                    </button>
+            <!-- TOMBOL AKSI: DIPISAH JELAS (PDF vs DATA KANTOR) -->
+            <div class="space-y-4 pt-2">
+
+                <!-- 1. Kelompok Download / Share PDF -->
+                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+                    <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <i class="fas fa-file-pdf text-rose-500"></i>
+                        <span>Download / Bagikan Dokumen PDF (Laporan Siap Baca)</span>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" @click="cetakPdfLapangan(null, activeTab)"
+                                class="py-3 px-4 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-download"></i>
+                            <span>Download PDF Tab ini ({{ activeTab === 'report' ? 'Survey Report' : (activeTab === 'kunjungan' ? 'Kunjungan' : (activeTab === 'registrasi' ? 'Registrasi' : 'Foto')) }})</span>
+                        </button>
+                        <button type="button" @click="cetakPdfLapangan(null, 'all')"
+                                class="py-3 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm active:scale-95 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-file-pdf"></i>
+                            <span>Download PDF Lengkap (Semua Form + Foto)</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <button type="button" @click="showForm = false" class="sm:flex-1 py-3.5 bg-slate-200 dark:bg-slate-700 rounded-2xl font-bold text-sm">Batal</button>
-                    <button type="button" @click="saveDraft" class="sm:flex-[2] py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-sm shadow-lg active:scale-95 transition">
-                        <i class="fas fa-save mr-1"></i> SIMPAN DRAFT DI PERANGKAT
-                    </button>
+
+                <!-- 2. Kelompok Simpan Draft & Kirim ke Database Kantor -->
+                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-800/70 space-y-2.5">
+                    <p class="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                        <i class="fas fa-database"></i>
+                        <span>Simpan Draft &amp; Kirim Data ke Server Kantor</span>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" @click="showForm = false"
+                                class="py-3.5 px-4 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition">
+                            Batal
+                        </button>
+                        <button type="button" @click="saveDraft"
+                                class="py-3.5 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-save"></i>
+                            <span>Simpan Draft di HP</span>
+                        </button>
+                        <button type="button" @click="saveAndExportKantor"
+                                class="py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Simpan &amp; Export ke Kantor (.JSON)</span>
+                        </button>
+                    </div>
                 </div>
+
             </div>
         </template>
     </main>

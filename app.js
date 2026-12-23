@@ -918,6 +918,16 @@ createApp({
             setTimeout(() => URL.revokeObjectURL(url), 5000);
         };
 
+        const saveAndExportKantor = async () => {
+            if (!form.nama_customer.trim()) return alert('⚠️ Nama Customer wajib diisi dulu!');
+            if (!form.localId) form.localId = 'sl_' + Date.now();
+            form.nama_customer = form.nama_customer.toUpperCase().trim();
+            form.updatedAt = Date.now();
+            await idbPut(form);
+            await loadDrafts();
+            await exportPaket(JSON.parse(JSON.stringify(form)));
+        };
+
         onMounted(async () => {
             if (isDark.value) document.documentElement.classList.add('dark');
             await loadDrafts();
@@ -928,7 +938,8 @@ createApp({
             isDark, toggleDark, isLoading, loadingMessage, showForm, activeTab, draftList, showProfileModal, profile, saveProfile,
             openProfileModal, hasDrawnSig, startSigDraw, moveSigDraw, endSigDraw, clearTtdCanvas, uploadTtdProfile,
             reportFieldsPart1, reportFieldsPart2, regFields, daftarLampiran, form, openNewForm, editDraft, saveDraft, deleteDraft,
-            uploadFotoLokal, uploadLampiranLokal, uploadKunjunganLokal, applyListFormat, handleListEnter, cetakPdfLapangan, exportPaket
+            uploadFotoLokal, uploadLampiranLokal, uploadKunjunganLokal, applyListFormat, handleListEnter, cetakPdfLapangan, exportPaket,
+            saveAndExportKantor 
         };
     }
 }).mount('#app');
