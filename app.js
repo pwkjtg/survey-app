@@ -792,6 +792,24 @@ createApp({
                 return alert('⚠️ Nama Customer wajib diisi dulu!');
             }
 
+            // Peringatan khusus jika diklik dari dalam form
+            if (!rowData) {
+                const lanjut = confirm(
+                    '⚠️ PERHATIAN SEBELUM DOWNLOAD PDF!\n\n' +
+                    'Mengunduh PDF HANYA membuat file laporan untuk dibaca/dikirim WA, BELUM mengirim data ke Database Kantor.\n\n' +
+                    '• Klik [OK] untuk otomatis menyimpan Draft di HP lalu lanjut Download PDF.\n' +
+                    '• Setelah selesai, jangan lupa klik tombol hijau "Simpan & Export ke Kantor (.JSON)".'
+                );
+                if (!lanjut) return;
+
+                // Auto-simpan draft ke memori HP agar data aman tidak hilang
+                if (!form.localId) form.localId = 'sl_' + Date.now();
+                form.nama_customer = form.nama_customer.toUpperCase().trim();
+                form.updatedAt = Date.now();
+                await idbPut(form);
+                await loadDrafts();
+            }
+
             isLoading.value = true;
             loadingMessage.value = 'Menyiapkan dokumen PDF...';
 
