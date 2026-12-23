@@ -61,26 +61,25 @@
     </div>
 
     <!-- Header -->
-    <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white px-4 sm:px-6 py-4 sticky top-0 z-30 shadow-md rounded-b-3xl">
-        <div class="w-full flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-200">Pura Group • Survey Report</p>
-                <h1 class="text-base sm:text-lg font-black leading-tight truncate">Survey &amp; Registrasi Customer</h1>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
+    <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white px-4 sm:px-6 py-3.5 sticky top-0 z-30 shadow-md rounded-b-3xl">
+        <div class="w-full flex items-center justify-between gap-2">
+            <h1 class="text-base sm:text-lg font-black tracking-tight whitespace-nowrap shrink-0">
+                Survey Report
+            </h1>
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <button type="button" onclick="window.location.reload()"
-                        class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition"
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 transition"
                         title="Segarkan Aplikasi">
-                    <i class="fas fa-sync-alt text-sm"></i>
+                    <i class="fas fa-sync-alt text-xs sm:text-sm"></i>
                 </button>
                 <button type="button" @click="openProfileModal"
-                        class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1.5 transition">
-                    <i class="fas fa-user-circle"></i>
-                    <span class="max-w-[110px] truncate uppercase">{{ profile.name || 'Set Profil' }}</span>
+                        class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 min-w-0 transition">
+                    <i class="fas fa-user-circle shrink-0"></i>
+                    <span class="max-w-[85px] sm:max-w-[150px] truncate uppercase">{{ profile.name || 'Set Profil' }}</span>
                 </button>
                 <button type="button" @click="toggleDark"
-                        class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
-                    <i :class="isDark ? 'fas fa-sun text-amber-300' : 'fas fa-moon'"></i>
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 transition">
+                    <i :class="isDark ? 'fas fa-sun text-amber-300 text-xs sm:text-sm' : 'fas fa-moon text-xs sm:text-sm'"></i>
                 </button>
             </div>
         </div>
