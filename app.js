@@ -2,11 +2,12 @@
 // FILE: app.js
 // Mesin Survey Report Lapangan (Vue 3 + IndexedDB + jsPDF + pdf-lib)
 // =========================================================
-const { createApp, ref, reactive, onMounted, nextTick } = Vue;
+const { createApp, ref, reactive, onMounted, nextTick, watch } = Vue;
 
 // IndexedDB Helper (Kapasitas Besar untuk Foto & PDF Offline)
 const DB_NAME = 'PuraSurveyLapanganDB';
 const STORE_NAME = 'drafts';
+const AUTOSAVE_KEY = '__autosave_temp__';
 
 const openIDB = () => new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
@@ -25,6 +26,15 @@ const idbGetAll = async () => {
     return new Promise((res, rej) => {
         const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
         req.onsuccess = () => res((req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+        req.onerror = () => rej(req.error);
+    });
+};
+
+const idbGet = async (id) => {
+    const db = await openIDB();
+    return new Promise((res, rej) => {
+        const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(id);
+        req.onsuccess = () => res(req.result || null);
         req.onerror = () => rej(req.error);
     });
 };
@@ -59,6 +69,16 @@ createApp({
         const activeTab = ref('report');
         const draftList = ref([]);
         const showProfileModal = ref(false);
+
+        // Auto-save & Recovery state
+        const hasAutosave = ref(false);
+        const autosavePreview = ref('');
+        const autoSaveLabel = ref('');
+        let autoSaveTimer = null;
+
+        // Voice-to-Text state
+        const activeVoiceTarget = ref('');
+        let activeRecognition = null;
 
         const savedProf = JSON.parse(localStorage.getItem('sl_profile') || '{}');
         const profile = reactive({
@@ -169,6 +189,16 @@ createApp({
             showProfileModal.value = false;
         };
 
+        const formatShortTime = (ts) => {
+            if (!ts) return '';
+            const d = new Date(ts);
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mn = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mm} ${hh}:${mn}`;
+        };
+
         const reportFieldsPart1 = [
             { key: 'line_of_biz', label: 'Line of Biz' },
             { key: 'lama_operasional', label: 'Lama Operasional' },
@@ -225,6 +255,7 @@ createApp({
 
         const makeEmptyForm = () => ({
             localId: null,
+            exportedAt: null,
             kode_customer: '-',
             nama_customer: '',
             alamat_visit: '',
@@ -233,6 +264,7 @@ createApp({
             surveyor_name: profile.name || '',
             surveyor_email: profile.email || '',
             surveyor_unit: profile.unit || '',
+            ttd_surveyor: profile.ttd || null,
             data_survey_report: { performa_pembayaran_buyer: '', performa_pembayaran_ket: '', omzet_per_bulan: '', observasi: '', informasi_tambahan: '' },
             data_kunjungan: {
                 mode: 'upload',
@@ -255,14 +287,7 @@ createApp({
 
         const form = reactive(makeEmptyForm());
 
-        const openNewForm = () => {
-            Object.assign(form, makeEmptyForm());
-            activeTab.value = 'report';
-            showForm.value = true;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        const editDraft = (item) => {
+        const applyDraftToForm = (item) => {
             const base = makeEmptyForm();
             const copy = JSON.parse(JSON.stringify(item));
             Object.assign(form, base, copy);
@@ -286,19 +311,99 @@ createApp({
                 lampiran_files_b64: (regSrc.lampiran_files_b64 && typeof regSrc.lampiran_files_b64 === 'object') ? regSrc.lampiran_files_b64 : {}
             };
             form.foto_dokumentasi_b64 = Array.isArray(copy.foto_dokumentasi_b64) ? copy.foto_dokumentasi_b64 : [];
+        };
+
+        const openNewForm = () => {
+            Object.assign(form, makeEmptyForm());
+            autoSaveLabel.value = '';
             activeTab.value = 'report';
             showForm.value = true;
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        const loadDrafts = async () => { draftList.value = await idbGetAll(); };
+        const editDraft = (item) => {
+            applyDraftToForm(item);
+            autoSaveLabel.value = '';
+            activeTab.value = 'report';
+            showForm.value = true;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const clearAutosave = async () => {
+            if (autoSaveTimer) clearTimeout(autoSaveTimer);
+            try { await idbDelete(AUTOSAVE_KEY); } catch (e) {}
+            hasAutosave.value = false;
+            autosavePreview.value = '';
+        };
+
+        const closeFormCancel = async () => {
+            await clearAutosave();
+            showForm.value = false;
+        };
+
+        const checkAutosave = async () => {
+            try {
+                const temp = await idbGet(AUTOSAVE_KEY);
+                if (temp && temp.payload) {
+                    hasAutosave.value = true;
+                    autosavePreview.value = temp.payload.nama_customer || '';
+                } else {
+                    hasAutosave.value = false;
+                    autosavePreview.value = '';
+                }
+            } catch (e) {}
+        };
+
+        const restoreAutosave = async () => {
+            const temp = await idbGet(AUTOSAVE_KEY);
+            if (!temp || !temp.payload) return;
+            applyDraftToForm(temp.payload);
+            autoSaveLabel.value = 'Dipulihkan dari Auto-Save';
+            activeTab.value = 'report';
+            showForm.value = true;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const discardAutosave = async () => {
+            if (!confirm('Buang ketikan sementara yang belum disimpan?')) return;
+            await clearAutosave();
+        };
+
+        // Auto-save otomatis tiap 1,5 detik saat form sedang terbuka
+        watch(form, () => {
+            if (!showForm.value) return;
+            if (autoSaveTimer) clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(async () => {
+                if (!showForm.value) return;
+                try {
+                    const snap = JSON.parse(JSON.stringify(form));
+                    await idbPut({ localId: AUTOSAVE_KEY, updatedAt: Date.now(), payload: snap });
+                    // Jika sudah punya localId & nama customer, sekalian perbarui draft aslinya
+                    if (snap.localId && snap.nama_customer && snap.nama_customer.trim()) {
+                        snap.nama_customer = snap.nama_customer.toUpperCase().trim();
+                        snap.updatedAt = Date.now();
+                        await idbPut(snap);
+                        await loadDrafts();
+                    }
+                    const now = new Date();
+                    autoSaveLabel.value = `Auto-save ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                } catch (e) {}
+            }, 1500);
+        }, { deep: true });
+
+        const loadDrafts = async () => {
+            const all = await idbGetAll();
+            draftList.value = all.filter(x => x.localId !== AUTOSAVE_KEY);
+        };
 
         const saveDraft = async () => {
             if (!form.nama_customer.trim()) return alert('⚠️ Nama Customer wajib diisi!');
             if (!form.localId) form.localId = 'sl_' + Date.now();
             form.nama_customer = form.nama_customer.toUpperCase().trim();
+            form.ttd_surveyor = form.ttd_surveyor || profile.ttd || null;
             form.updatedAt = Date.now();
             await idbPut(form);
+            await clearAutosave();
             await loadDrafts();
             showForm.value = false;
             alert('✅ Draft tersimpan aman di memori perangkat!');
@@ -399,6 +504,47 @@ createApp({
             finally { isLoading.value = false; e.target.value = ''; }
         };
 
+        // ========================================================
+        // 🔥 DIKTE SUARA (VOICE-TO-TEXT BAHASA INDONESIA) 🔥
+        // ========================================================
+        const toggleVoice = (target) => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return alert('⚠️ Browser HP ini belum mendukung fitur Dikte Suara. Coba pakai Chrome.');
+
+            if (activeVoiceTarget.value === target && activeRecognition) {
+                try { activeRecognition.stop(); } catch (e) {}
+                activeVoiceTarget.value = '';
+                return;
+            }
+            if (activeRecognition) {
+                try { activeRecognition.stop(); } catch (e) {}
+            }
+
+            try {
+                const rec = new SR();
+                rec.lang = 'id-ID';
+                rec.interimResults = false;
+                rec.maxAlternatives = 1;
+                activeRecognition = rec;
+                activeVoiceTarget.value = target;
+
+                rec.onresult = (event) => {
+                    const spoken = (event.results?.[0]?.[0]?.transcript || '').trim();
+                    if (!spoken) return;
+                    const appendText = (cur, txt) => (cur && String(cur).trim()) ? `${String(cur).trim()} ${txt}` : txt;
+                    if (target === 'alamat_visit') form.alamat_visit = appendText(form.alamat_visit, spoken);
+                    else if (target === 'kunjungan_note') form.data_kunjungan.note = appendText(form.data_kunjungan.note, spoken);
+                    else if (target in form.data_survey_report) form.data_survey_report[target] = appendText(form.data_survey_report[target], spoken);
+                };
+                rec.onerror = () => { activeVoiceTarget.value = ''; };
+                rec.onend = () => { activeVoiceTarget.value = ''; };
+                rec.start();
+            } catch (err) {
+                activeVoiceTarget.value = '';
+                alert('❌ Gagal menyalakan mikrofon.');
+            }
+        };
+
         const applyListFormat = (fieldKey, mode) => {
             const raw = String(form.data_survey_report[fieldKey] || '');
             if (!raw.trim()) { form.data_survey_report[fieldKey] = mode === 'bullet' ? '• ' : (mode === 'number' ? '1. ' : ''); return; }
@@ -426,6 +572,38 @@ createApp({
         };
 
         // ========================================================
+        // 🔥 PREVIEW FILE PDF LOKAL (SCAN & LAMPIRAN DI HP) 🔥
+        // ========================================================
+        const dataUrlToUint8Array = (dataUrl) => {
+            const b64 = String(dataUrl).split(',')[1] || '';
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return bytes;
+        };
+
+        const previewLocalPdf = async (b64DataUrl, fileName = 'Dokumen.pdf') => {
+            if (!b64DataUrl) return;
+            try {
+                const bytes = dataUrlToUint8Array(b64DataUrl);
+                const blob = new Blob([bytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const win = window.open(url, '_blank');
+                if (!win) {
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                }
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+            } catch (err) {
+                alert('❌ Gagal membuka file PDF: ' + err.message);
+            }
+        };
+
+        // ========================================================
         // 🔥 MESIN CETAK & SHARE PDF LANGSUNG DARI HP (OFFLINE) 🔥
         // ========================================================
         const fmtTglSurvey = (tglStr, denganHari = false) => {
@@ -441,14 +619,6 @@ createApp({
         };
 
         const chk = (cond) => cond ? '[X]' : '[  ]';
-
-        const dataUrlToUint8Array = (dataUrl) => {
-            const b64 = String(dataUrl).split(',')[1] || '';
-            const bin = atob(b64);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-            return bytes;
-        };
 
         const loadImgEl = (url) => new Promise((resolve) => {
             const img = new Image();
@@ -625,8 +795,9 @@ createApp({
             if (yTtd + 30 > 285) { doc.addPage('a4', 'portrait'); yTtd = 22; }
             doc.setFontSize(8.5); doc.setFont('helvetica', 'normal');
             doc.text('TTD Surveyor,', 162, yTtd, { align: 'center' });
-            if (profile.ttd) {
-                try { doc.addImage(profile.ttd, 'PNG', 147, yTtd + 3, 30, 15, undefined, 'FAST'); } catch (e) {}
+            const sigImg = src.ttd_surveyor || profile.ttd;
+            if (sigImg) {
+                try { doc.addImage(sigImg, 'PNG', 147, yTtd + 3, 30, 15, undefined, 'FAST'); } catch (e) {}
             }
             doc.setFont('helvetica', 'bold');
             doc.text(`( ${v(src.surveyor_name || profile.name).toUpperCase()} )`, 162, yTtd + 23, { align: 'center' });
@@ -707,8 +878,9 @@ createApp({
             doc.setFontSize(9); doc.setFont('helvetica', 'bold');
             doc.text('PT. PURA BARUTAMA', 55, ySig, { align: 'center' });
             doc.text('CUSTOMER', 155, ySig, { align: 'center' });
-            if (profile.ttd) {
-                try { doc.addImage(profile.ttd, 'PNG', 40, ySig + 4, 30, 15, undefined, 'FAST'); } catch (e) {}
+            const sigImg = src.ttd_surveyor || profile.ttd;
+            if (sigImg) {
+                try { doc.addImage(sigImg, 'PNG', 40, ySig + 4, 30, 15, undefined, 'FAST'); } catch (e) {}
             }
             doc.text(`( ${v(src.surveyor_name || profile.name).toUpperCase() || '..............................'} )`, 55, ySig + 25, { align: 'center' });
             doc.text(`( ${v(listBertemu[0]?.nama).toUpperCase() || '..............................'} )`, 155, ySig + 25, { align: 'center' });
@@ -793,8 +965,9 @@ createApp({
             if (yTtd + 28 > 286) { doc.addPage('a4', 'portrait'); yTtd = 20; }
             doc.setFontSize(8); doc.setFont('helvetica', 'normal');
             doc.text('Diajukan oleh,', 162, yTtd, { align: 'center' });
-            if (profile.ttd) {
-                try { doc.addImage(profile.ttd, 'PNG', 147, yTtd + 2, 30, 14, undefined, 'FAST'); } catch (e) {}
+            const sigImg = src.ttd_surveyor || profile.ttd;
+            if (sigImg) {
+                try { doc.addImage(sigImg, 'PNG', 147, yTtd + 2, 30, 14, undefined, 'FAST'); } catch (e) {}
             }
             doc.setFont('helvetica', 'bold');
             doc.text(`( ${v(r.diajukan_oleh || src.surveyor_name || profile.name).toUpperCase()} )`, 162, yTtd + 20, { align: 'center' });
@@ -869,7 +1042,6 @@ createApp({
                 return alert('⚠️ Nama Customer wajib diisi dulu!');
             }
 
-            // Peringatan khusus jika diklik dari dalam form
             if (!rowData) {
                 const lanjut = confirm(
                     '⚠️ PERHATIAN SEBELUM DOWNLOAD PDF!\n\n' +
@@ -879,9 +1051,9 @@ createApp({
                 );
                 if (!lanjut) return;
 
-                // Auto-simpan draft ke memori HP agar data aman tidak hilang
                 if (!form.localId) form.localId = 'sl_' + Date.now();
                 form.nama_customer = form.nama_customer.toUpperCase().trim();
+                form.ttd_surveyor = form.ttd_surveyor || profile.ttd || null;
                 form.updatedAt = Date.now();
                 await idbPut(form);
                 await loadDrafts();
@@ -911,12 +1083,9 @@ createApp({
 
                 let finalBlob = null;
 
-                // 1. Khusus Kunjungan mode Upload Scan
                 if (jenisForm === 'kunjungan' && kunjScanB64) {
                     finalBlob = new Blob([dataUrlToUint8Array(kunjScanB64)], { type: 'application/pdf' });
-                }
-                // 2. Khusus Registrasi mode Upload Scan (+ jahit lampiran jika ada)
-                else if (jenisForm === 'registrasi' && regScanB64) {
+                } else if (jenisForm === 'registrasi' && regScanB64) {
                     const lampList = Object.values(src.data_registrasi?.lampiran_files_b64 || {})
                         .filter((b) => typeof b === 'string' && b.includes('base64,'));
                     if (lampList.length > 0 && window.PDFLib) {
@@ -934,9 +1103,7 @@ createApp({
                     } else {
                         finalBlob = new Blob([dataUrlToUint8Array(regScanB64)], { type: 'application/pdf' });
                     }
-                }
-                // 3. Cetak standar / Paket All
-                else {
+                } else {
                     const { jsPDF } = window.jspdf;
                     const doc = new jsPDF('portrait', 'mm', 'a4');
                     let firstPage = true;
@@ -964,7 +1131,6 @@ createApp({
 
                     finalBlob = doc.output('blob');
 
-                    // Jahit PDF Scan Kunjungan + Scan Registrasi + Lampiran Registrasi
                     const extraB64List = [];
                     if (jenisForm === 'all' && kunjScanB64) extraB64List.push(kunjScanB64);
                     if (jenisForm === 'all' && regScanB64) extraB64List.push(regScanB64);
@@ -997,7 +1163,6 @@ createApp({
 
                 isLoading.value = false;
 
-                // Di HP langsung muncul menu Share (WhatsApp / Files)
                 const filePdf = new File([finalBlob], fileName, { type: 'application/pdf' });
                 if (navigator.canShare && navigator.canShare({ files: [filePdf] })) {
                     try {
@@ -1008,7 +1173,6 @@ createApp({
                     }
                 }
 
-                // Fallback: Download langsung (PC / browser tanpa native share)
                 const url = URL.createObjectURL(finalBlob);
                 const a = document.createElement('a');
                 a.href = url; a.download = fileName;
@@ -1022,15 +1186,26 @@ createApp({
         };
 
         const exportPaket = async (item) => {
-            const safeName = String(item.nama_customer || 'Customer').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 35);
-            const fname = `Survey_${safeName}_${item.tanggal_visit}.json`;
-            const payload = JSON.stringify({ app: 'PURA_SURVEY_LAPANGAN', version: 1, paket: item });
+            const copyItem = JSON.parse(JSON.stringify(item));
+            copyItem.ttd_surveyor = copyItem.ttd_surveyor || profile.ttd || null;
+            copyItem.exportedAt = Date.now();
+
+            // Simpan status Sudah Export ke draft lokal
+            if (copyItem.localId) {
+                await idbPut(copyItem);
+                if (form.localId === copyItem.localId) form.exportedAt = copyItem.exportedAt;
+                await loadDrafts();
+            }
+
+            const safeName = String(copyItem.nama_customer || 'Customer').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 35);
+            const fname = `Survey_${safeName}_${copyItem.tanggal_visit}.json`;
+            const payload = JSON.stringify({ app: 'PURA_SURVEY_LAPANGAN', version: 1, paket: copyItem });
             const blob = new Blob([payload], { type: 'application/json' });
             const file = new File([blob], fname, { type: 'application/json' });
 
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 try {
-                    await navigator.share({ files: [file], title: fname, text: `Paket Survey: ${item.nama_customer}` });
+                    await navigator.share({ files: [file], title: fname, text: `Paket Survey: ${copyItem.nama_customer}` });
                     return;
                 } catch (e) { if (e && e.name === 'AbortError') return; }
             }
@@ -1044,21 +1219,53 @@ createApp({
             if (!form.nama_customer.trim()) return alert('⚠️ Nama Customer wajib diisi dulu!');
             if (!form.localId) form.localId = 'sl_' + Date.now();
             form.nama_customer = form.nama_customer.toUpperCase().trim();
+            form.ttd_surveyor = form.ttd_surveyor || profile.ttd || null;
             form.updatedAt = Date.now();
             await idbPut(form);
+            await clearAutosave();
             await loadDrafts();
             await exportPaket(JSON.parse(JSON.stringify(form)));
+        };
+
+        // Import / Buka Ulang File .JSON di HP
+        const importPaketHp = async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            isLoading.value = true;
+            loadingMessage.value = 'Membuka file .JSON...';
+            let sukses = 0;
+            try {
+                for (const f of files) {
+                    try {
+                        const parsed = JSON.parse(await f.text());
+                        const pkt = parsed.paket || parsed;
+                        if (!pkt || !pkt.nama_customer) continue;
+                        if (!pkt.localId || pkt.localId === AUTOSAVE_KEY) pkt.localId = 'sl_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                        pkt.updatedAt = Date.now();
+                        await idbPut(pkt);
+                        sukses++;
+                    } catch (errFile) {}
+                }
+                await loadDrafts();
+                alert(sukses > 0 ? `✅ Berhasil membuka ${sukses} file draft .JSON ke perangkat ini!` : '⚠️ File bukan paket Survey .JSON yang valid.');
+            } finally {
+                isLoading.value = false;
+                e.target.value = '';
+            }
         };
 
         onMounted(async () => {
             if (isDark.value) document.documentElement.classList.add('dark');
             await loadDrafts();
+            await checkAutosave();
             if (!profile.name) openProfileModal();
         });
 
         return {
             isDark, toggleDark, isLoading, loadingMessage, showForm, activeTab, draftList, showProfileModal, profile, saveProfile,
             openProfileModal, hasDrawnSig, startSigDraw, moveSigDraw, endSigDraw, clearTtdCanvas, uploadTtdProfile,
+            hasAutosave, autosavePreview, autoSaveLabel, restoreAutosave, discardAutosave, closeFormCancel,
+            activeVoiceTarget, toggleVoice, formatShortTime, previewLocalPdf, importPaketHp,
             reportFieldsPart1, reportFieldsPart2, regFields, daftarLampiran, form, openNewForm, editDraft, saveDraft, deleteDraft,
             uploadFotoLokal, uploadLampiranLokal, uploadKunjunganLokal, uploadRegistrasiLokal, applyListFormat, handleListEnter,
             cetakPdfLapangan, exportPaket, saveAndExportKantor
