@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id" class="light">
+<html lang="id" class="light theme-emerald">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#059669">
+    <meta id="meta-theme-color" name="theme-color" content="#059669">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Survey Report">
@@ -36,6 +36,76 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <style>
+        /* ========================================= */
+        /* 5 TEMA WARNA DINAMIS MODERN               */
+        /* ========================================= */
+        :root, .theme-emerald {
+            --t-primary: #059669;
+            --t-primary-hover: #047857;
+            --t-grad-1: #065f46;
+            --t-grad-2: #059669;
+            --t-grad-3: #0d9488;
+            --t-soft-bg: #ecfdf5;
+            --t-soft-text: #047857;
+            --t-soft-border: #a7f3d0;
+            --t-ring: rgba(5, 150, 105, 0.35);
+        }
+        .theme-ocean {
+            --t-primary: #0284c7;
+            --t-primary-hover: #0369a1;
+            --t-grad-1: #0c4a6e;
+            --t-grad-2: #0284c7;
+            --t-grad-3: #0891b2;
+            --t-soft-bg: #f0f9ff;
+            --t-soft-text: #0369a1;
+            --t-soft-border: #bae6fd;
+            --t-ring: rgba(2, 132, 199, 0.35);
+        }
+        .theme-royal {
+            --t-primary: #7c3aed;
+            --t-primary-hover: #6d28d9;
+            --t-grad-1: #4c1d95;
+            --t-grad-2: #7c3aed;
+            --t-grad-3: #4f46e5;
+            --t-soft-bg: #f5f3ff;
+            --t-soft-text: #6d28d9;
+            --t-soft-border: #ddd6fe;
+            --t-ring: rgba(124, 58, 237, 0.35);
+        }
+        .theme-sunset {
+            --t-primary: #e11d48;
+            --t-primary-hover: #be123c;
+            --t-grad-1: #881337;
+            --t-grad-2: #e11d48;
+            --t-grad-3: #ea580c;
+            --t-soft-bg: #fff1f2;
+            --t-soft-text: #be123c;
+            --t-soft-border: #fecdd3;
+            --t-ring: rgba(225, 29, 72, 0.35);
+        }
+        .theme-amber {
+            --t-primary: #d97706;
+            --t-primary-hover: #b45309;
+            --t-grad-1: #78350f;
+            --t-grad-2: #d97706;
+            --t-grad-3: #ea580c;
+            --t-soft-bg: #fffbeb;
+            --t-soft-text: #b45309;
+            --t-soft-border: #fde68a;
+            --t-ring: rgba(217, 119, 6, 0.35);
+        }
+
+        /* Utility kelas tema */
+        .bg-theme-grad { background: linear-gradient(135deg, var(--t-grad-1) 0%, var(--t-grad-2) 55%, var(--t-grad-3) 100%); }
+        .bg-theme-btn { background-color: var(--t-primary); color: #ffffff; }
+        .bg-theme-btn:hover { background-color: var(--t-primary-hover); }
+        .text-theme { color: var(--t-primary); }
+        .dark .text-theme { color: #e2e8f0; }
+        .badge-theme-soft { background-color: var(--t-soft-bg); color: var(--t-soft-text); border: 1px solid var(--t-soft-border); }
+        .dark .badge-theme-soft { background-color: rgba(255,255,255,0.08); color: #e2e8f0; border-color: rgba(255,255,255,0.15); }
+        .border-theme-accent { border-color: var(--t-soft-border); }
+        .dark .border-theme-accent { border-color: rgba(255,255,255,0.12); }
+
         body { font-family: 'Figtree', sans-serif; -webkit-tap-highlight-color: transparent; }
         [v-cloak] { display: none !important; }
         input[type="text"], input[type="email"], input[type="date"], select, textarea {
@@ -43,47 +113,84 @@
             min-height: 44px;
             padding: 10px 14px !important;
             font-weight: 600;
+            transition: box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--t-primary) !important;
+            box-shadow: 0 0 0 3px var(--t-ring) !important;
         }
         @media (min-width: 768px) {
             input[type="text"], input[type="email"], input[type="date"], select, textarea { font-size: 14.5px !important; }
         }
-        label.field-lbl { font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 6px; text-transform: uppercase; }
+        label.field-lbl { font-size: 11.5px; font-weight: 800; letter-spacing: 0.03em; color: #475569; display: block; margin-bottom: 6px; text-transform: uppercase; }
         .dark label.field-lbl { color: #cbd5e1; }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-dark-950 text-slate-800 dark:text-slate-100 min-h-screen">
+<body class="bg-slate-100/80 dark:bg-dark-950 text-slate-800 dark:text-slate-100 min-h-screen">
 
 <div id="app" v-cloak>
     <!-- Loading Overlay -->
-    <div v-if="isLoading" class="fixed inset-0 z-[999] bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4">
-        <i class="fas fa-circle-notch fa-spin text-4xl text-emerald-400 mb-3"></i>
+    <div v-if="isLoading" class="fixed inset-0 z-[999] bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4">
+        <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center mb-3 shadow-2xl">
+            <i class="fas fa-circle-notch fa-spin text-3xl text-white"></i>
+        </div>
         <p class="font-bold text-sm text-center">{{ loadingMessage }}</p>
     </div>
 
-    <!-- Header -->
-    <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white px-4 sm:px-6 py-3.5 sticky top-0 z-30 shadow-md rounded-b-3xl">
-        <div class="w-full flex items-center justify-between gap-2">
-            <h1 class="text-base sm:text-lg font-black tracking-tight whitespace-nowrap shrink-0">
-                Survey Report
-            </h1>
+    <!-- Header Modern dengan Efek Cahaya Halus -->
+    <header class="bg-theme-grad text-white px-4 sm:px-6 py-3.5 sticky top-0 z-30 shadow-lg rounded-b-3xl relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="w-full flex items-center justify-between gap-2 relative z-10">
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-sm">
+                    <i class="fas fa-clipboard-check text-sm"></i>
+                </div>
+                <h1 class="text-base sm:text-lg font-black tracking-tight whitespace-nowrap">
+                    Survey Report
+                </h1>
+            </div>
             <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <button type="button" @click="showThemePicker = !showThemePicker"
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center shrink-0 transition active:scale-95"
+                        title="Ganti Tema Warna">
+                    <i class="fas fa-palette text-xs sm:text-sm"></i>
+                </button>
                 <button type="button" onclick="window.location.reload()"
-                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 transition"
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center shrink-0 transition active:scale-95"
                         title="Segarkan Aplikasi">
                     <i class="fas fa-sync-alt text-xs sm:text-sm"></i>
                 </button>
                 <button type="button" @click="openProfileModal"
-                        class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 min-w-0 transition">
+                        class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 min-w-0 transition active:scale-95">
                     <i class="fas fa-user-circle shrink-0"></i>
-                    <span class="max-w-[85px] sm:max-w-[150px] truncate uppercase">{{ profile.name || 'Set Profil' }}</span>
+                    <span class="max-w-[72px] sm:max-w-[140px] truncate uppercase">{{ profile.name || 'Profil' }}</span>
                 </button>
                 <button type="button" @click="toggleDark"
-                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 transition">
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center shrink-0 transition active:scale-95"
+                        title="Mode Gelap / Terang">
                     <i :class="isDark ? 'fas fa-sun text-amber-300 text-xs sm:text-sm' : 'fas fa-moon text-xs sm:text-sm'"></i>
                 </button>
             </div>
         </div>
     </header>
+
+    <!-- Panel Pemilih Tema Warna (Muncul saat ikon Palet diklik) -->
+    <div v-if="showThemePicker" class="px-4 sm:px-6 pt-3">
+        <div class="bg-white dark:bg-dark-800 p-3.5 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fas fa-swatchbook text-theme"></i> Pilih Tema Warna
+            </span>
+            <div class="flex flex-wrap items-center gap-2">
+                <button v-for="t in themeList" :key="t.id" type="button" @click="setTheme(t.id)"
+                        class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border transition active:scale-95"
+                        :class="activeTheme === t.id ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-sm' : 'bg-slate-50 dark:bg-dark-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'">
+                    <span class="w-3.5 h-3.5 rounded-full shadow-inner shrink-0" :style="{ backgroundColor: t.color }"></span>
+                    <span>{{ t.name }}</span>
+                </button>
+                <button type="button" @click="showThemePicker = false" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 text-xs font-black">✕</button>
+            </div>
+        </div>
+    </div>
 
     <main class="w-full px-4 sm:px-6 py-5 pb-24 space-y-5">
 
@@ -92,7 +199,7 @@
         <!-- ================================================= -->
         <template v-if="!showForm">
 
-            <!-- Banner Pemulihan Auto-Save (Jika Browser Sempat Reload) -->
+            <!-- Banner Pemulihan Auto-Save -->
             <div v-if="hasAutosave" class="bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-start gap-2.5">
                     <i class="fas fa-history text-amber-600 dark:text-amber-400 text-lg mt-0.5 shrink-0"></i>
@@ -115,41 +222,76 @@
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-sm sm:text-base font-black text-slate-800 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-mobile-alt text-emerald-600"></i> Draft Tersimpan di Perangkat Ini
-                    </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Isi form di mana saja (offline-ready). Bisa langsung <b>Download / Share PDF</b> dari HP, atau klik <b>Kirim Data ke Kantor (.JSON)</b> untuk di-import ke database kantor.
-                    </p>
+            <!-- Hero Card & Statistik Ringkas -->
+            <div class="bg-white dark:bg-dark-800 p-5 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl badge-theme-soft flex items-center justify-center text-sm">
+                                <i class="fas fa-mobile-alt"></i>
+                            </span>
+                            <span>Draft Survey Lapangan</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                            Isi form di mana saja (offline-ready). Bisa langsung <b>Download / Share PDF</b> dari HP, atau klik <b>Kirim ke Kantor (.JSON)</b>.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+                        <label class="w-full sm:w-auto px-4 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-100 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                               title="Buka atau edit ulang file .JSON dari WhatsApp / Memori HP">
+                            <i class="fas fa-file-import text-theme"></i> Import .JSON
+                            <input type="file" accept=".json,application/json" multiple @change="importPaketHp" class="hidden">
+                        </label>
+                        <button type="button" @click="openNewForm"
+                                class="w-full sm:w-auto px-5 py-3 bg-theme-btn rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2 whitespace-nowrap">
+                            <i class="fas fa-plus-circle text-base"></i> Buat Survey Baru
+                        </button>
+                    </div>
                 </div>
-                <div class="flex flex-col sm:flex-row gap-2 shrink-0">
-                    <label class="w-full sm:w-auto px-4 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-100 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-                           title="Buka atau edit ulang file .JSON dari WhatsApp / Memori HP">
-                        <i class="fas fa-file-import text-emerald-600 dark:text-emerald-400"></i> Import .JSON
-                        <input type="file" accept=".json,application/json" multiple @change="importPaketHp" class="hidden">
-                    </label>
-                    <button type="button" @click="openNewForm"
-                            class="w-full sm:w-auto px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2 whitespace-nowrap">
-                        <i class="fas fa-plus-circle text-base"></i> Buat Survey Baru
-                    </button>
+
+                <!-- 3 Kartu Statistik Mini + Pencarian -->
+                <div v-if="draftList.length > 0" class="pt-3 border-t border-slate-100 dark:border-slate-700/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-900 border border-slate-200/70 dark:border-slate-700 text-center">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Total</p>
+                            <p class="text-sm font-black text-slate-800 dark:text-white">{{ draftStats.total }}</p>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 text-center">
+                            <p class="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase">Belum Kirim</p>
+                            <p class="text-sm font-black text-amber-700 dark:text-amber-300">{{ draftStats.pending }}</p>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 text-center">
+                            <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">Terkirim</p>
+                            <p class="text-sm font-black text-emerald-700 dark:text-emerald-300">{{ draftStats.exported }}</p>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 md:max-w-sm">
+                        <i class="fas fa-search absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                        <input type="text" v-model="searchDraft" placeholder="Cari nama customer / alamat..."
+                               class="w-full !pl-9 bg-slate-50 dark:bg-dark-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none">
+                    </div>
                 </div>
             </div>
 
-            <div v-if="draftList.length === 0" class="py-14 bg-white dark:bg-dark-800 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2">
-                <i class="fas fa-clipboard-list text-4xl text-slate-300 dark:text-slate-600"></i>
-                <p class="text-sm font-bold text-slate-500 dark:text-slate-400">Belum ada draft survey di perangkat ini.</p>
-                <p class="text-xs text-slate-400">Klik <b>Buat Survey Baru</b> untuk mulai mengisi di lapangan.</p>
+            <div v-if="draftList.length === 0" class="py-16 bg-white dark:bg-dark-800 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2.5">
+                <div class="w-16 h-16 mx-auto rounded-2xl badge-theme-soft flex items-center justify-center text-2xl">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <p class="text-sm font-black text-slate-600 dark:text-slate-300">Belum ada draft survey di perangkat ini</p>
+                <p class="text-xs text-slate-400 max-w-xs mx-auto">Klik tombol <b>Buat Survey Baru</b> di atas untuk mulai mengisi laporan di lapangan.</p>
+            </div>
+
+            <div v-else-if="filteredDraftList.length === 0" class="py-10 bg-white dark:bg-dark-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-center text-xs font-bold text-slate-400">
+                Tidak ada draft yang cocok dengan "{{ searchDraft }}".
             </div>
 
             <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div v-for="item in draftList" :key="item.localId"
-                     class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 relative overflow-hidden flex flex-col justify-between">
+                <div v-for="item in filteredDraftList" :key="item.localId"
+                     class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm hover:shadow-md border border-slate-200/90 dark:border-slate-700 relative overflow-hidden flex flex-col justify-between transition">
                     <div class="absolute left-0 top-0 bottom-0 w-1.5" :class="item.exportedAt ? 'bg-emerald-500' : 'bg-amber-500'"></div>
                     <div class="pl-3 space-y-1.5">
                         <div class="flex items-start justify-between gap-2">
-                            <h3 class="font-black text-sm text-slate-800 dark:text-white uppercase break-words">{{ item.nama_customer }}</h3>
+                            <h3 class="font-black text-sm text-slate-800 dark:text-white uppercase break-words leading-snug">{{ item.nama_customer }}</h3>
                         </div>
 
                         <!-- Badge Status Kirim ke Kantor -->
@@ -163,23 +305,23 @@
                         </div>
 
                         <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                            <i class="far fa-calendar-alt text-emerald-500 mr-1"></i> {{ item.tanggal_visit }}
+                            <i class="far fa-calendar-alt text-theme mr-1"></i> {{ item.tanggal_visit }}
                             <span v-if="item.surveyor_name"> • {{ item.surveyor_name }}</span>
                         </p>
                         <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 uppercase">
-                            <i class="fas fa-map-marker-alt text-emerald-500 mr-1"></i> {{ item.alamat_visit || '-' }}
+                            <i class="fas fa-map-marker-alt text-theme mr-1"></i> {{ item.alamat_visit || '-' }}
                         </p>
                         <div class="flex flex-wrap gap-1.5 pt-1">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                                 📷 {{ (item.foto_dokumentasi_b64 || []).length }} Foto
                             </span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                                📎 {{ Object.keys(item.data_registrasi?.lampiran_files_b64 || {}).length }} Lampiran PDF
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                                📎 {{ Object.keys(item.data_registrasi?.lampiran_files_b64 || {}).length }} Lampiran
                             </span>
-                            <span v-if="item.data_kunjungan?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                            <span v-if="item.data_kunjungan?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                                 📄 Scan Kunjungan ✓
                             </span>
-                            <span v-if="item.data_registrasi?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded bg-fuchsia-50 dark:bg-fuchsia-900/40 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-200 dark:border-fuchsia-800">
+                            <span v-if="item.data_registrasi?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-fuchsia-50 dark:bg-fuchsia-900/40 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-200 dark:border-fuchsia-800">
                                 📄 Scan Registrasi ✓
                             </span>
                         </div>
@@ -204,7 +346,7 @@
                         </div>
                         <!-- Baris 2: Kirim Data ke Server Kantor -->
                         <button type="button" @click="exportPaket(item)"
-                                class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5"
+                                class="w-full py-2 bg-theme-btn rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5"
                                 title="Export file .JSON untuk di-import ke Database Kantor">
                             <i class="fas fa-paper-plane"></i> {{ item.exportedAt ? 'Kirim Ulang ke Kantor (.JSON)' : 'Kirim Data ke Kantor (File .JSON)' }}
                         </button>
@@ -233,10 +375,10 @@
 
             <!-- Info Versi Aplikasi (Auto-baca dari sw.js) -->
             <div class="pt-4 text-center">
-                <div class="inline-flex flex-col items-center px-4 py-2.5 bg-white/70 dark:bg-dark-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <div class="inline-flex flex-col items-center px-4 py-2.5 bg-white/80 dark:bg-dark-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 dark:text-slate-400 shadow-sm">
                     <span>
-                        <i class="fas fa-rocket text-emerald-500 mr-1"></i>
-                        Versi: <b class="sl-version-text text-emerald-600 dark:text-emerald-400">Memuat...</b>
+                        <i class="fas fa-rocket text-theme mr-1"></i>
+                        Versi: <b class="sl-version-text text-theme">Memuat...</b>
                     </span>
                     <span class="text-[10px] opacity-80 mt-0.5">Update: <span class="sl-date-text">-</span></span>
                 </div>
@@ -247,28 +389,40 @@
         <!-- MODE 2: FORM PENGISIAN 4 TAB                      -->
         <!-- ================================================= -->
         <template v-else>
-            <div class="bg-white dark:bg-dark-800 px-4 py-3.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" @click="closeFormCancel" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0">
-                        <i class="fas fa-arrow-left"></i>
-                    </button>
-                    <div class="min-w-0">
-                        <h3 class="text-sm sm:text-base font-black uppercase truncate">{{ form.localId ? 'Edit Draft Survey' : 'Input Survey Report' }}</h3>
-                        <p v-if="autoSaveLabel" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                            <i class="fas fa-check-circle mr-0.5"></i> {{ autoSaveLabel }}
-                        </p>
+            <!-- Top Bar Form + Progress Kelengkapan -->
+            <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button type="button" @click="closeFormCancel" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 flex items-center justify-center shrink-0 transition">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <h3 class="text-sm sm:text-base font-black uppercase truncate">{{ form.localId ? 'Edit Draft Survey' : 'Input Survey Report' }}</h3>
+                            <p v-if="autoSaveLabel" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                                <i class="fas fa-check-circle mr-0.5"></i> {{ autoSaveLabel }}
+                            </p>
+                        </div>
                     </div>
+                    <span class="text-[11px] font-black px-2.5 py-1 rounded-full badge-theme-soft shrink-0">
+                        {{ formProgress.percent }}% Terisi
+                    </span>
                 </div>
-                <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 shrink-0">Auto-Save</span>
+                <!-- Progress Bar -->
+                <div class="w-full h-2 bg-slate-100 dark:bg-dark-900 rounded-full overflow-hidden">
+                    <div class="h-full bg-theme-grad rounded-full transition-all duration-300" :style="{ width: formProgress.percent + '%' }"></div>
+                </div>
             </div>
 
             <!-- INFORMASI UTAMA -->
             <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                <h4 class="text-xs font-black text-emerald-600 uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2">Informasi Utama</h4>
+                <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2.5 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg badge-theme-soft flex items-center justify-center text-[11px]"><i class="fas fa-building"></i></span>
+                    <span>Informasi Utama</span>
+                </h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div class="sm:col-span-2">
                         <label class="field-lbl">Nama Customer <span class="text-red-500">*</span></label>
-                        <input type="text" v-model="form.nama_customer" placeholder="Ketik nama customer..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input type="text" v-model="form.nama_customer" placeholder="Ketik nama customer..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
                     </div>
                     <div>
                         <label class="field-lbl">Kode Customer (Opsional)</label>
@@ -276,7 +430,7 @@
                     </div>
                     <div>
                         <label class="field-lbl">Tanggal Visit <span class="text-red-500">*</span></label>
-                        <input type="date" v-model="form.tanggal_visit" class="w-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-300 dark:border-emerald-800 rounded-xl text-emerald-800 dark:text-emerald-300 outline-none">
+                        <input type="date" v-model="form.tanggal_visit" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
                     </div>
                     <div>
                         <label class="field-lbl">PIC Customer (Nama &amp; Posisi)</label>
@@ -290,7 +444,7 @@
                         <div class="flex items-center justify-between mb-1">
                             <label class="field-lbl !mb-0">Alamat Visit</label>
                             <button type="button" @click="toggleVoice('alamat_visit')"
-                                    :class="activeVoiceTarget === 'alamat_visit' ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'"
+                                    :class="activeVoiceTarget === 'alamat_visit' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'"
                                     class="px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition">
                                 <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'alamat_visit' ? 'Stop' : 'Dikte' }}
                             </button>
@@ -300,18 +454,41 @@
                 </div>
             </div>
 
-            <!-- NAVIGASI 4 TAB -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white dark:bg-dark-800 p-2 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 sticky top-[68px] z-20">
-                <button type="button" @click="activeTab = 'report'" :class="activeTab === 'report' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition truncate">1. Survey Report</button>
-                <button type="button" @click="activeTab = 'kunjungan'" :class="activeTab === 'kunjungan' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition truncate">2. Kunjungan</button>
-                <button type="button" @click="activeTab = 'registrasi'" :class="activeTab === 'registrasi' ? 'bg-purple-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition truncate">3. Registrasi/Upd</button>
-                <button type="button" @click="activeTab = 'dokumentasi'" :class="activeTab === 'dokumentasi' ? 'bg-amber-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition truncate">4. Foto ({{ form.foto_dokumentasi_b64.length }})</button>
+            <!-- NAVIGASI 4 TAB (DENGAN INDIKATOR SUDAH TERISI) -->
+            <div id="tab-anchor" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white/95 dark:bg-dark-800/95 backdrop-blur-md p-2 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 sticky top-[66px] z-20">
+                <button type="button" @click="activeTab = 'report'"
+                        :class="activeTab === 'report' ? 'bg-theme-btn shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
+                        class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
+                    <span v-if="formProgress.filledTabs.report" class="w-2 h-2 rounded-full bg-emerald-300 shrink-0" :class="activeTab === 'report' ? 'bg-white' : 'bg-emerald-500'"></span>
+                    <span class="truncate">1. Survey Report</span>
+                </button>
+                <button type="button" @click="activeTab = 'kunjungan'"
+                        :class="activeTab === 'kunjungan' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
+                        class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
+                    <span v-if="formProgress.filledTabs.kunjungan" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'kunjungan' ? 'bg-white' : 'bg-emerald-500'"></span>
+                    <span class="truncate">2. Kunjungan</span>
+                </button>
+                <button type="button" @click="activeTab = 'registrasi'"
+                        :class="activeTab === 'registrasi' ? 'bg-purple-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
+                        class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
+                    <span v-if="formProgress.filledTabs.registrasi" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'registrasi' ? 'bg-white' : 'bg-emerald-500'"></span>
+                    <span class="truncate">3. Registrasi/Upd</span>
+                </button>
+                <button type="button" @click="activeTab = 'dokumentasi'"
+                        :class="activeTab === 'dokumentasi' ? 'bg-amber-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
+                        class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
+                    <span v-if="formProgress.filledTabs.dokumentasi" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'dokumentasi' ? 'bg-white' : 'bg-emerald-500'"></span>
+                    <span class="truncate">4. Foto ({{ form.foto_dokumentasi_b64.length }})</span>
+                </button>
             </div>
 
             <!-- TAB 1: SURVEY REPORT -->
             <div v-show="activeTab === 'report'" class="space-y-5">
                 <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <h4 class="text-xs font-black text-emerald-600 uppercase tracking-widest border-b pb-2">A. Hasil Investigasi Operasional</h4>
+                    <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2.5 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg badge-theme-soft flex items-center justify-center text-[11px]"><i class="fas fa-industry"></i></span>
+                        <span>A. Hasil Investigasi Operasional</span>
+                    </h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div v-for="f in reportFieldsPart1" :key="f.key">
                             <label class="field-lbl">{{ f.label }}</label>
@@ -323,7 +500,8 @@
                             <label class="field-lbl">Performa Pembayaran Buyer</label>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                 <label v-for="p in [{v:'Baik',d:'OD <= 7 hr'},{v:'Fair',d:'7 < OD < 30 hr'},{v:'Buruk',d:'OD >= 30 hr'}]" :key="p.v"
-                                       class="flex items-center gap-2 p-2.5 rounded-xl border bg-white dark:bg-dark-800 cursor-pointer">
+                                       class="flex items-center gap-2 p-2.5 rounded-xl border bg-white dark:bg-dark-800 cursor-pointer transition"
+                                       :class="form.data_survey_report.performa_pembayaran_buyer === p.v ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-700'">
                                     <input type="radio" :value="p.v" v-model="form.data_survey_report.performa_pembayaran_buyer">
                                     <span class="text-xs font-bold">{{ p.v }} <span class="block text-[10px] font-normal text-slate-400">{{ p.d }}</span></span>
                                 </label>
@@ -337,7 +515,7 @@
                                 <label class="field-lbl !mb-0">Nilai (Klaim) Omzet Penjualan / Bulan</label>
                                 <div class="flex flex-wrap gap-1">
                                     <button type="button" @click="toggleVoice('omzet_per_bulan')"
-                                            :class="activeVoiceTarget === 'omzet_per_bulan' ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'"
+                                            :class="activeVoiceTarget === 'omzet_per_bulan' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'"
                                             class="px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
                                         <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'omzet_per_bulan' ? 'Stop' : 'Mic' }}
                                     </button>
@@ -357,7 +535,10 @@
                 </div>
 
                 <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <h4 class="text-xs font-black text-emerald-600 uppercase tracking-widest border-b pb-2">B. Transaksi dengan Pura</h4>
+                    <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2.5 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg badge-theme-soft flex items-center justify-center text-[11px]"><i class="fas fa-handshake"></i></span>
+                        <span>B. Transaksi dengan Pura</span>
+                    </h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="md:col-span-2">
                             <label class="field-lbl">Alamat Pengiriman Barang</label>
@@ -372,13 +553,16 @@
                 </div>
 
                 <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <h4 class="text-xs font-black text-emerald-600 uppercase tracking-widest border-b pb-2">C. Hasil Observasi &amp; Informasi Tambahan</h4>
+                    <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2.5 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg badge-theme-soft flex items-center justify-center text-[11px]"><i class="fas fa-binoculars"></i></span>
+                        <span>C. Hasil Observasi &amp; Informasi Tambahan</span>
+                    </h4>
                     <div>
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                             <label class="field-lbl !mb-0">Observasi</label>
                             <div class="flex flex-wrap gap-1">
                                 <button type="button" @click="toggleVoice('observasi')"
-                                        :class="activeVoiceTarget === 'observasi' ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'"
+                                        :class="activeVoiceTarget === 'observasi' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'"
                                         class="px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
                                     <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'observasi' ? 'Stop' : 'Mic' }}
                                 </button>
@@ -394,7 +578,7 @@
                             <label class="field-lbl !mb-0">Informasi Tambahan</label>
                             <div class="flex flex-wrap gap-1">
                                 <button type="button" @click="toggleVoice('informasi_tambahan')"
-                                        :class="activeVoiceTarget === 'informasi_tambahan' ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'"
+                                        :class="activeVoiceTarget === 'informasi_tambahan' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'"
                                         class="px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
                                     <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'informasi_tambahan' ? 'Stop' : 'Mic' }}
                                 </button>
@@ -599,7 +783,7 @@
                     </div>
                 </div>
 
-                <!-- Lampiran Kelengkapan Data (Selalu tampil di Mode Digital maupun Upload Scan) -->
+                <!-- Lampiran Kelengkapan Data -->
                 <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
                     <label class="field-lbl !mb-0">Lampiran Kelengkapan Data (PDF / JPG / PNG — Auto Kompres)</label>
                     <p class="text-[11px] text-slate-400">Unggah NPWP, SIUP/NIB, KTP, Akte, dll. Otomatis terjahit saat cetak PDF maupun import ke kantor.</p>
@@ -655,8 +839,21 @@
                 </div>
             </div>
 
+            <!-- NAVIGASI CEPAT ANTAR-TAB -->
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" v-if="activeTab !== 'report'" @click="goPrevTab"
+                        class="px-4 py-2.5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shadow-sm active:scale-95 transition flex items-center gap-1.5">
+                    <i class="fas fa-arrow-left"></i> Tab Sebelumnya
+                </button>
+                <div v-else></div>
+                <button type="button" v-if="activeTab !== 'dokumentasi'" @click="goNextTab"
+                        class="px-4 py-2.5 rounded-xl bg-theme-btn text-xs font-black shadow-sm active:scale-95 transition flex items-center gap-1.5">
+                    Lanjut Tab Berikutnya <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
             <!-- TOMBOL AKSI: DIPISAH JELAS (PDF vs DATA KANTOR) -->
-            <div class="space-y-4 pt-2">
+            <div class="space-y-4 pt-1">
 
                 <!-- 1. Kelompok Download / Share PDF -->
                 <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
@@ -679,8 +876,8 @@
                 </div>
 
                 <!-- 2. Kelompok Simpan Draft & Kirim ke Database Kantor -->
-                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-800/70 space-y-2.5">
-                    <p class="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-theme-accent space-y-2.5">
+                    <p class="text-[11px] font-black uppercase tracking-wider text-theme flex items-center gap-1.5">
                         <i class="fas fa-database"></i>
                         <span>Simpan Draft &amp; Kirim Data ke Server Kantor</span>
                     </p>
@@ -695,7 +892,7 @@
                             <span>Simpan Draft di HP</span>
                         </button>
                         <button type="button" @click="saveAndExportKantor"
-                                class="py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+                                class="py-3.5 px-4 bg-theme-btn rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
                             <i class="fas fa-paper-plane"></i>
                             <span>Simpan &amp; Export ke Kantor (.JSON)</span>
                         </button>
@@ -741,14 +938,14 @@
                 </div>
             </div>
 
-            <button type="button" @click="saveProfile" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow-md">Simpan Profil &amp; TTD</button>
+            <button type="button" @click="saveProfile" class="w-full py-3 bg-theme-btn font-black rounded-xl shadow-md">Simpan Profil &amp; TTD</button>
         </div>
     </div>
 </div>
 
 <!-- Tombol Instal PWA -->
 <button id="btn-install-sl" onclick="installSurveyApp()"
-        class="hidden fixed bottom-5 right-5 z-[100] bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-3 px-4 rounded-2xl shadow-xl border border-white/25 flex items-center gap-2 active:scale-95 transition">
+        class="hidden fixed bottom-5 right-5 z-[100] bg-theme-btn font-black text-xs py-3 px-4 rounded-2xl shadow-xl border border-white/25 flex items-center gap-2 active:scale-95 transition">
     <i class="fas fa-download"></i> Instal Aplikasi
 </button>
 
