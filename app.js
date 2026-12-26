@@ -2,7 +2,7 @@
 // FILE: app.js
 // Mesin Survey Report Lapangan (Vue 3 + IndexedDB + jsPDF + pdf-lib)
 // =========================================================
-const { createApp, ref, reactive, onMounted, nextTick, watch } = Vue;
+const { createApp, ref, reactive, computed, onMounted, nextTick, watch } = Vue;
 
 // IndexedDB Helper (Kapasitas Besar untuk Foto & PDF Offline)
 const DB_NAME = 'PuraSurveyLapanganDB';
@@ -68,7 +68,35 @@ createApp({
         const showForm = ref(false);
         const activeTab = ref('report');
         const draftList = ref([]);
+        const searchDraft = ref('');
         const showProfileModal = ref(false);
+
+        // 5 Pilihan Tema Warna
+        const themeList = [
+            { id: 'emerald', name: 'Emerald', color: '#059669' },
+            { id: 'ocean',   name: 'Ocean',   color: '#0284c7' },
+            { id: 'royal',   name: 'Royal',   color: '#7c3aed' },
+            { id: 'sunset',  name: 'Sunset',  color: '#e11d48' },
+            { id: 'amber',   name: 'Amber',   color: '#d97706' }
+        ];
+        const activeTheme = ref(localStorage.getItem('sl_theme') || 'emerald');
+        const showThemePicker = ref(false);
+
+        const applyThemeClass = (themeId) => {
+            const root = document.documentElement;
+            themeList.forEach(t => root.classList.remove('theme-' + t.id));
+            const chosen = themeList.find(t => t.id === themeId) || themeList[0];
+            root.classList.add('theme-' + chosen.id);
+            const meta = document.getElementById('meta-theme-color');
+            if (meta) meta.setAttribute('content', chosen.color);
+        };
+
+        const setTheme = (themeId) => {
+            activeTheme.value = themeId;
+            localStorage.setItem('sl_theme', themeId);
+            applyThemeClass(themeId);
+            showThemePicker.value = false;
+        };
 
         // Auto-save & Recovery state
         const hasAutosave = ref(false);
@@ -287,6 +315,93 @@ createApp({
 
         const form = reactive(makeEmptyForm());
 
+        // Filter & Statistik Draft
+        const filteredDraftList = computed(() => {
+            const q = searchDraft.value.trim().toLowerCase();
+            if (!q) return draftList.value;
+            return draftList.value.filter(d =>
+                (d.nama_customer && d.nama_customer.toLowerCase().includes(q)) ||
+                (d.alamat_visit && d.alamat_visit.toLowerCase().includes(q)) ||
+                (d.surveyor_name && d.surveyor_name.toLowerCase().includes(q)) ||
+                (d.tanggal_visit && String(d.tanggal_visit).includes(q))
+            );
+        });
+
+        const draftStats = computed(() => {
+            const total = draftList.value.length;
+            const exported = draftList.value.filter(d => !!d.exportedAt).length;
+            return { total, exported, pending: total - exported };
+        });
+
+        // Progress Kelengkapan Form
+        const formProgress = computed(() => {
+            const rep = form.data_survey_report || {};
+            const kunj = form.data_kunjungan || {};
+            const reg = form.data_registrasi || {};
+
+            let score = 0;
+            const maxScore = 10;
+
+            if ((form.nama_customer || '').trim()) score++;
+            if ((form.alamat_visit || '').trim()) score++;
+            if ((form.pic_customer || '').trim()) score++;
+
+            const repFilledCount = [
+                ...reportFieldsPart1.map(f => f.key),
+                ...reportFieldsPart2.map(f => f.key),
+                'performa_pembayaran_buyer', 'omzet_per_bulan', 'detail_top', 'metode_pembayaran', 'observasi'
+            ].filter(k => String(rep[k] || '').trim() !== '').length;
+
+            if (repFilledCount >= 3) score++;
+            if (repFilledCount >= 10) score++;
+            if ((rep.observasi || '').trim()) score++;
+
+            const hasKunj = !!(kunj.scan_file_b64 || (kunj.bertemu_dengan || []).some(b => b && b.nama) || kunj.permohonan_top_hari);
+            if (hasKunj) score++;
+
+            const hasReg = !!(reg.scan_file_b64 || reg.jenis_usaha || reg.npwp_sppkp || reg.nama_pemilik);
+            if (hasReg) score++;
+
+            const hasLamp = Object.keys(reg.lampiran_files_b64 || {}).length > 0;
+            if (hasLamp) score++;
+
+            const hasFoto = (form.foto_dokumentasi_b64 || []).length > 0;
+            if (hasFoto) score++;
+
+            return {
+                percent: Math.min(100, Math.round((score / maxScore) * 100)),
+                filledTabs: {
+                    report: repFilledCount > 0,
+                    kunjungan: hasKunj,
+                    registrasi: hasReg || hasLamp,
+                    dokumentasi: hasFoto
+                }
+            };
+        });
+
+        // Navigasi cepat antar tab
+        const tabOrder = ['report', 'kunjungan', 'registrasi', 'dokumentasi'];
+        const scrollToTabs = () => {
+            nextTick(() => {
+                const el = document.getElementById('tab-anchor');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        };
+        const goNextTab = () => {
+            const idx = tabOrder.indexOf(activeTab.value);
+            if (idx >= 0 && idx < tabOrder.length - 1) {
+                activeTab.value = tabOrder[idx + 1];
+                scrollToTabs();
+            }
+        };
+        const goPrevTab = () => {
+            const idx = tabOrder.indexOf(activeTab.value);
+            if (idx > 0) {
+                activeTab.value = tabOrder[idx - 1];
+                scrollToTabs();
+            }
+        };
+
         const applyDraftToForm = (item) => {
             const base = makeEmptyForm();
             const copy = JSON.parse(JSON.stringify(item));
@@ -378,7 +493,6 @@ createApp({
                 try {
                     const snap = JSON.parse(JSON.stringify(form));
                     await idbPut({ localId: AUTOSAVE_KEY, updatedAt: Date.now(), payload: snap });
-                    // Jika sudah punya localId & nama customer, sekalian perbarui draft aslinya
                     if (snap.localId && snap.nama_customer && snap.nama_customer.trim()) {
                         snap.nama_customer = snap.nama_customer.toUpperCase().trim();
                         snap.updatedAt = Date.now();
@@ -1047,7 +1161,7 @@ createApp({
                     '⚠️ PERHATIAN SEBELUM DOWNLOAD PDF!\n\n' +
                     'Mengunduh PDF HANYA membuat file laporan untuk dibaca/dikirim WA, BELUM mengirim data ke Database Kantor.\n\n' +
                     '• Klik [OK] untuk otomatis menyimpan Draft di HP lalu lanjut Download PDF.\n' +
-                    '• Setelah selesai, jangan lupa klik tombol hijau "Simpan & Export ke Kantor (.JSON)".'
+                    '• Setelah selesai, jangan lupa klik tombol "Simpan & Export ke Kantor (.JSON)".'
                 );
                 if (!lanjut) return;
 
@@ -1190,7 +1304,6 @@ createApp({
             copyItem.ttd_surveyor = copyItem.ttd_surveyor || profile.ttd || null;
             copyItem.exportedAt = Date.now();
 
-            // Simpan status Sudah Export ke draft lokal
             if (copyItem.localId) {
                 await idbPut(copyItem);
                 if (form.localId === copyItem.localId) form.exportedAt = copyItem.exportedAt;
@@ -1227,7 +1340,6 @@ createApp({
             await exportPaket(JSON.parse(JSON.stringify(form)));
         };
 
-        // Import / Buka Ulang File .JSON di HP
         const importPaketHp = async (e) => {
             const files = Array.from(e.target.files || []);
             if (!files.length) return;
@@ -1256,14 +1368,16 @@ createApp({
 
         onMounted(async () => {
             if (isDark.value) document.documentElement.classList.add('dark');
+            applyThemeClass(activeTheme.value);
             await loadDrafts();
             await checkAutosave();
             if (!profile.name) openProfileModal();
         });
 
         return {
-            isDark, toggleDark, isLoading, loadingMessage, showForm, activeTab, draftList, showProfileModal, profile, saveProfile,
-            openProfileModal, hasDrawnSig, startSigDraw, moveSigDraw, endSigDraw, clearTtdCanvas, uploadTtdProfile,
+            isDark, toggleDark, isLoading, loadingMessage, showForm, activeTab, draftList, searchDraft, filteredDraftList, draftStats,
+            themeList, activeTheme, showThemePicker, setTheme, formProgress, goNextTab, goPrevTab,
+            showProfileModal, profile, saveProfile, openProfileModal, hasDrawnSig, startSigDraw, moveSigDraw, endSigDraw, clearTtdCanvas, uploadTtdProfile,
             hasAutosave, autosavePreview, autoSaveLabel, restoreAutosave, discardAutosave, closeFormCancel,
             activeVoiceTarget, toggleVoice, formatShortTime, previewLocalPdf, importPaketHp,
             reportFieldsPart1, reportFieldsPart2, regFields, daftarLampiran, form, openNewForm, editDraft, saveDraft, deleteDraft,
