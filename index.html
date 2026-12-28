@@ -17,7 +17,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
     <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -1362,9 +1362,9 @@
             <div v-if="shareModal.mode === 'json'" class="space-y-2.5 pt-1">
                 <a :href="shareModal.waUrl" target="_blank" rel="noopener"
                    class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
-                    <i class="fab fa-whatsapp text-lg"></i> Buka WA (085741660015)
+                    <i class="fab fa-whatsapp text-lg"></i> {{ shareModal.isMobile ? 'Buka WA (085741660015)' : 'Buka WA Web (085741660015)' }}
                 </a>
-                <button type="button" @click="triggerNativeShare"
+                <button v-if="shareModal.isMobile" type="button" @click="triggerNativeShare"
                         class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-2">
                     <i class="fas fa-share-alt"></i> Bagikan File .JSON Langsung
                 </button>
@@ -1373,7 +1373,7 @@
                     <i class="fas fa-download"></i> Unduh Ulang File .JSON
                 </a>
                 <p class="text-[10.5px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                    File <b>.JSON</b> sudah otomatis terunduh. Di chat WA, ketuk ikon <b>📎 (Lampirkan) → Dokumen</b> lalu pilih file tersebut, atau gunakan tombol <b>Bagikan File .JSON Langsung</b>.
+                    File <b>.JSON</b> sudah otomatis terunduh. Klik <b>Buka WA{{ shareModal.isMobile ? '' : ' Web' }}</b> di atas (pesan Nama &amp; Judul File sudah terisi), lalu lampirkan / seret file <b>.JSON</b> tersebut ke chat.
                 </p>
             </div>
 

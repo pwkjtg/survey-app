@@ -1,7 +1,7 @@
 // =========================================================
 // FILE: sw.js (Service Worker Auto-Update)
 // =========================================================
-const CACHE_NAME = 'eform-mobile-v2.0.6';
+const CACHE_NAME = 'eform-mobile-v2.0.7';
 const CACHE_DATE = '28 Des 2026';
 
 const CORE_ASSETS = [

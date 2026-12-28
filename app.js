@@ -4,6 +4,93 @@
 // =========================================================
 const { createApp, ref, reactive, computed, onMounted, nextTick, watch } = Vue;
 
+// =========================================================
+// INJEKSI FONT FIGTREE LIGHT (NORMAL) & BOLD KE jsPDF
+// =========================================================
+window.efFigtreeLightB64 = '';
+window.efFigtreeBoldB64 = '';
+
+const loadFigtreeLightForPDF = (() => {
+    let promise = null;
+    const toBase64 = (buf) => {
+        let bin = '';
+        const bytes = new Uint8Array(buf);
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return window.btoa(bin);
+    };
+    const fetchFirstOk = async (urls) => {
+        for (const u of urls) {
+            try {
+                const res = await fetch(u);
+                if (res.ok) return await res.arrayBuffer();
+            } catch (e) {}
+        }
+        return null;
+    };
+    return () => {
+        if (promise) return promise;
+        promise = (async () => {
+            try {
+                const cLight = localStorage.getItem('ef_figtree_light_b64');
+                const cBold = localStorage.getItem('ef_figtree_bold_b64');
+                if (cLight && cBold) {
+                    window.efFigtreeLightB64 = cLight;
+                    window.efFigtreeBoldB64 = cBold;
+                } else {
+                    const [bufLight, bufBold] = await Promise.all([
+                        fetchFirstOk([
+                            './fonts/Figtree-Light.ttf',
+                            'https://cdn.jsdelivr.net/fontsource/fonts/figtree@latest/latin-300-normal.ttf'
+                        ]),
+                        fetchFirstOk([
+                            './fonts/Figtree-Bold.ttf',
+                            'https://cdn.jsdelivr.net/fontsource/fonts/figtree@latest/latin-700-normal.ttf'
+                        ])
+                    ]);
+                    if (bufLight) {
+                        window.efFigtreeLightB64 = toBase64(bufLight);
+                        try { localStorage.setItem('ef_figtree_light_b64', window.efFigtreeLightB64); } catch (e) {}
+                    }
+                    if (bufBold) {
+                        window.efFigtreeBoldB64 = toBase64(bufBold);
+                        try { localStorage.setItem('ef_figtree_bold_b64', window.efFigtreeBoldB64); } catch (e) {}
+                    }
+                }
+
+                if (window.jspdf && window.jspdf.jsPDF && !window.jspdf._figtreePatched && window.efFigtreeLightB64) {
+                    const OrigJsPDF = window.jspdf.jsPDF;
+                    window.jspdf.jsPDF = function (...args) {
+                        const doc = new OrigJsPDF(...args);
+                        doc.addFileToVFS('Figtree-Light.ttf', window.efFigtreeLightB64);
+                        doc.addFont('Figtree-Light.ttf', 'Figtree', 'normal');
+                        doc.addFont('Figtree-Light.ttf', 'Figtree', 'italic');
+                        if (window.efFigtreeBoldB64) {
+                            doc.addFileToVFS('Figtree-Bold.ttf', window.efFigtreeBoldB64);
+                            doc.addFont('Figtree-Bold.ttf', 'Figtree', 'bold');
+                            doc.addFont('Figtree-Bold.ttf', 'Figtree', 'bolditalic');
+                        }
+                        const origSetFont = doc.setFont;
+                        doc.setFont = function (_fontName, fontStyle) {
+                            const st = (fontStyle === 'bold' || fontStyle === 'bolditalic') && window.efFigtreeBoldB64 ? fontStyle : 'normal';
+                            return origSetFont.call(this, 'Figtree', st);
+                        };
+                        doc.setFont('Figtree', 'normal');
+                        return doc;
+                    };
+                    window.jspdf._figtreePatched = true;
+                }
+            } catch (e) {
+                console.warn('Fallback ke font standar PDF:', e);
+            }
+        })();
+        return promise;
+    };
+})();
+loadFigtreeLightForPDF();
+
 const DB_NAME = 'EFormMobileDB';
 const STORE_NAME = 'drafts';
 const AUTOSAVE_KEY = '__autosave_temp__';
@@ -335,6 +422,7 @@ createApp({
         };
 
         const WA_ADMIN_NUMBER = '6285741660015';
+        const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         const shareModal = reactive({
             open: false,
             mode: 'pdf', // 'pdf' | 'json'
@@ -344,7 +432,9 @@ createApp({
             blob: null,
             mimeType: 'application/pdf',
             shareText: '',
-            waUrl: ''
+            waUrl: '',
+            waWebUrl: '',
+            isMobile: isMobileDevice
         });
 
         const closeShareModal = () => {
@@ -390,24 +480,21 @@ createApp({
             shareModal.blobUrl = url;
             shareModal.mimeType = mimeType;
             shareModal.shareText = shareText;
-            shareModal.waUrl = `https://wa.me/${WA_ADMIN_NUMBER}?text=${encodeURIComponent(shareText)}`;
+            const encText = encodeURIComponent(shareText);
+            shareModal.waWebUrl = `https://web.whatsapp.com/send?phone=${WA_ADMIN_NUMBER}&text=${encText}`;
+            shareModal.waUrl = isMobileDevice
+                ? `https://wa.me/${WA_ADMIN_NUMBER}?text=${encText}`
+                : shareModal.waWebUrl;
             shareModal.open = true;
 
             if (mode === 'json') {
-                // 1. Unduh otomatis file .JSON ke perangkat
+                // Unduh otomatis file .JSON ke perangkat
                 const a = document.createElement('a');
                 a.href = url;
                 a.download = fileName;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-
-                // 2. Langsung arahkan ke WA 085741660015 dengan keterangan Nama & Judul File
-                if (autoOpenWa) {
-                    setTimeout(() => {
-                        window.open(shareModal.waUrl, '_blank');
-                    }, 350);
-                }
             }
         };
 
@@ -748,6 +835,50 @@ createApp({
             await exportPpdPaket(res.ppd);
         };
 
+        const renderBskkPdfPage = async (doc, src, isFirstPage = true) => {
+            if (!isFirstPage) doc.addPage('a4', 'portrait');
+            const kopImg = await loadKopImg();
+            let startY = 18;
+
+            if (kopImg && kopImg.naturalWidth > 0) {
+                const kopH = Math.min(26, (182 * kopImg.naturalHeight) / kopImg.naturalWidth);
+                doc.addImage(kopImg, 'PNG', 14, 10, 182, kopH, undefined, 'FAST');
+                startY = 14 + kopH;
+            }
+
+            doc.setFont('Figtree', 'bold'); doc.setFontSize(13);
+            doc.text('BON SEMENTARA KAS KECIL (BSKK)', 105, startY, { align: 'center' });
+            doc.setLineWidth(0.5); doc.line(60, startY + 2, 150, startY + 2);
+
+            doc.autoTable({
+                startY: startY + 8, margin: { left: 14, right: 14 }, theme: 'grid',
+                styles: { font: 'Figtree', fontSize: 9, cellPadding: 2.5, lineColor: [0,0,0], lineWidth: 0.2, textColor: [0,0,0] },
+                columnStyles: { 0: { cellWidth: 48, fontStyle: 'bold', fillColor: [245,245,245] }, 1: { cellWidth: 134 } },
+                body: [
+                    ['Pemohon', `${(src.nama || profile.name || '-').toUpperCase()} (${src.bagian || profile.unit || '-'})`],
+                    ['Tanggal Pengajuan', fmtTglSurvey(src.tglDokumen || today)],
+                    ['Tgl Rencana Transaksi', fmtTglSurvey(src.tglTrans)],
+                    ['Tgl Penyelesaian', fmtTglSurvey(src.tglPeny)],
+                    ['Keterangan', (src.ket || '-').toUpperCase()],
+                    ['Nominal', { content: formatRp(src.jumlah), styles: { fontStyle: 'bold', fontSize: 10.5 } }],
+                    ['Terbilang', { content: `# ${terbilangAngka(src.jumlah)} Rupiah #`, styles: { fontStyle: 'italic' } }]
+                ]
+            });
+
+            const ySig = doc.lastAutoTable.finalY + 14;
+            doc.setFont('Figtree', 'normal'); doc.setFontSize(8.5);
+            doc.text('Pemohon,', 38, ySig, { align: 'center' });
+            doc.text('Mengetahui (Kabag),', 105, ySig, { align: 'center' });
+            doc.text('Kasir,', 172, ySig, { align: 'center' });
+
+            const sig = src.sigImage || profile.ttd;
+            if (sig) { try { doc.addImage(sig, 'PNG', 23, ySig + 3, 30, 14, undefined, 'FAST'); } catch (e) {} }
+            doc.setFont('Figtree', 'bold');
+            doc.text(`( ${(src.nama || profile.name || '.................').toUpperCase()} )`, 38, ySig + 22, { align: 'center' });
+            doc.text('( ........................ )', 105, ySig + 22, { align: 'center' });
+            doc.text('( ........................ )', 172, ySig + 22, { align: 'center' });
+        };
+
         const cetakPdfPpd = async (rowData = null) => {
             if (!window.jspdf) return alert('Library jsPDF belum termuat!');
             if (!rowData) syncPpdHeader();
@@ -755,6 +886,7 @@ createApp({
             if ((!src.jadwal || src.jadwal.length === 0) && !src.tujuan) return alert('⚠️ Isi minimal 1 Jadwal Kunjungan dulu!');
             isLoading.value = true; loadingMessage.value = 'Menyiapkan PDF PPD...';
             try {
+                await loadFigtreeLightForPDF();
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF('portrait', 'mm', 'a4');
                 const kopImg = await loadKopImg();
@@ -766,13 +898,13 @@ createApp({
                     startY = 14 + kopH;
                 }
 
-                doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+                doc.setFont('Figtree', 'bold'); doc.setFontSize(13);
                 doc.text('PENGAJUAN PERJALANAN DINAS (PPD)', 105, startY, { align: 'center' });
                 doc.setLineWidth(0.5); doc.line(58, startY + 2, 152, startY + 2);
 
                 doc.autoTable({
                     startY: startY + 7, margin: { left: 14, right: 14 }, theme: 'grid',
-                    styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 2, lineColor: [0,0,0], lineWidth: 0.2, textColor: [0,0,0] },
+                    styles: { font: 'Figtree', fontSize: 8.5, cellPadding: 2, lineColor: [0,0,0], lineWidth: 0.2, textColor: [0,0,0] },
                     columnStyles: { 0: { cellWidth: 44, fontStyle: 'bold', fillColor: [245,245,245] }, 1: { cellWidth: 138 } },
                     body: [
                         ['Nama Pemohon', `${(src.nama_pemohon || profile.name || '-').toUpperCase()} (${src.bagian || profile.unit || '-'})`],
@@ -798,7 +930,7 @@ createApp({
 
                 doc.autoTable({
                     startY: doc.lastAutoTable.finalY + 5, margin: { left: 14, right: 14 }, theme: 'grid',
-                    styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 1.8, lineColor: [0,0,0], lineWidth: 0.2, textColor: [0,0,0] },
+                    styles: { font: 'Figtree', fontSize: 7.5, cellPadding: 1.8, lineColor: [0,0,0], lineWidth: 0.2, textColor: [0,0,0] },
                     headStyles: { fillColor: [226,232,240], textColor: [0,0,0], fontStyle: 'bold' },
                     columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 1: { cellWidth: 30 }, 2: { cellWidth: 26 }, 3: { cellWidth: 46 }, 4: { cellWidth: 44 }, 5: { cellWidth: 28, halign: 'right' } },
                     head: [['No', 'Tanggal', 'Kota', 'Customer / Instansi', 'Keperluan', 'Perkiraan Omzet']],
@@ -807,14 +939,22 @@ createApp({
 
                 let ySig = doc.lastAutoTable.finalY + 14;
                 if (ySig + 35 > 285) { doc.addPage(); ySig = 22; }
-                doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+                doc.setFont('Figtree', 'normal'); doc.setFontSize(8.5);
                 doc.text('Diajukan oleh,', 45, ySig, { align: 'center' });
                 doc.text('Menyetujui,', 160, ySig, { align: 'center' });
                 const sig = src.ttd_pemohon || profile.ttd;
                 if (sig) { try { doc.addImage(sig, 'PNG', 30, ySig + 3, 30, 14, undefined, 'FAST'); } catch (e) {} }
-                doc.setFont('helvetica', 'bold');
+                doc.setFont('Figtree', 'bold');
                 doc.text(`( ${(src.nama_pemohon || profile.name || '......................').toUpperCase()} )`, 45, ySig + 22, { align: 'center' });
                 doc.text('( .............................. )', 160, ySig + 22, { align: 'center' });
+
+                // JIKA KASBON DICENTANG & BIAYA > 0 -> GABUNG HALAMAN KASBON JADI 1 PDF!
+                let gabungKasbon = false;
+                if (src.autoBuatKasbon && parseNum(src.biaya) > 0) {
+                    const linkedKb = buildLinkedKasbonFromPpd(src);
+                    await renderBskkPdfPage(doc, linkedKb, false);
+                    gabungKasbon = true;
+                }
 
                 let finalBlob = doc.output('blob');
                 if (src.lampiranB64 && window.PDFLib) {
@@ -829,7 +969,8 @@ createApp({
 
                 isLoading.value = false;
                 const safeTuj = String(src.tujuan || 'Dinas').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30);
-                await shareOrDownloadBlob(finalBlob, `PPD_${safeTuj}_${src.tglMulai}.pdf`, 'application/pdf');
+                const prefixFile = gabungKasbon ? 'PPD_dan_Kasbon' : 'PPD';
+                await shareOrDownloadBlob(finalBlob, `${prefixFile}_${safeTuj}_${src.tglMulai}.pdf`, 'application/pdf');
             } catch (err) {
                 isLoading.value = false;
                 alert('❌ Gagal membuat PDF PPD: ' + err.message);
@@ -960,49 +1101,10 @@ createApp({
             if (!src.ket || parseNum(src.jumlah) <= 0) return alert('⚠️ Lengkapi keterangan & nominal Kasbon dulu!');
             isLoading.value = true; loadingMessage.value = 'Menyiapkan PDF Kasbon...';
             try {
+                await loadFigtreeLightForPDF();
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF('portrait', 'mm', 'a4');
-                const kopImg = await loadKopImg();
-                let startY = 18;
-
-                if (kopImg && kopImg.naturalWidth > 0) {
-                    const kopH = Math.min(26, (182 * kopImg.naturalHeight) / kopImg.naturalWidth);
-                    doc.addImage(kopImg, 'PNG', 14, 10, 182, kopH, undefined, 'FAST');
-                    startY = 14 + kopH;
-                }
-
-                doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-                doc.text('BON SEMENTARA KAS KECIL (BSKK)', 105, startY, { align: 'center' });
-                doc.setLineWidth(0.5); doc.line(60, startY + 2, 150, startY + 2);
-
-                doc.autoTable({
-                    startY: startY + 8, margin: { left: 14, right: 14 }, theme: 'grid',
-                    styles: { font: 'helvetica', fontSize: 9, cellPadding: 2.5, lineColor: [0,0,0], lineWidth: 0.2, textColor: [0,0,0] },
-                    columnStyles: { 0: { cellWidth: 48, fontStyle: 'bold', fillColor: [245,245,245] }, 1: { cellWidth: 134 } },
-                    body: [
-                        ['Pemohon', `${(src.nama || profile.name || '-').toUpperCase()} (${src.bagian || profile.unit || '-'})`],
-                        ['Tanggal Pengajuan', fmtTglSurvey(src.tglDokumen || today)],
-                        ['Tgl Rencana Transaksi', fmtTglSurvey(src.tglTrans)],
-                        ['Tgl Penyelesaian', fmtTglSurvey(src.tglPeny)],
-                        ['Keterangan', (src.ket || '-').toUpperCase()],
-                        ['Nominal', { content: formatRp(src.jumlah), styles: { fontStyle: 'bold', fontSize: 10.5 } }],
-                        ['Terbilang', { content: `# ${terbilangAngka(src.jumlah)} Rupiah #`, styles: { fontStyle: 'italic' } }]
-                    ]
-                });
-
-                const ySig = doc.lastAutoTable.finalY + 14;
-                doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
-                doc.text('Pemohon,', 38, ySig, { align: 'center' });
-                doc.text('Mengetahui (Kabag),', 105, ySig, { align: 'center' });
-                doc.text('Kasir,', 172, ySig, { align: 'center' });
-
-                const sig = src.sigImage || profile.ttd;
-                if (sig) { try { doc.addImage(sig, 'PNG', 23, ySig + 3, 30, 14, undefined, 'FAST'); } catch (e) {} }
-                doc.setFont('helvetica', 'bold');
-                doc.text(`( ${(src.nama || profile.name || '.................').toUpperCase()} )`, 38, ySig + 22, { align: 'center' });
-                doc.text('( ........................ )', 105, ySig + 22, { align: 'center' });
-                doc.text('( ........................ )', 172, ySig + 22, { align: 'center' });
-
+                await renderBskkPdfPage(doc, src, true);
                 isLoading.value = false;
                 const safeKet = String(src.ket).replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30);
                 await shareOrDownloadBlob(doc.output('blob'), `BSKK_${safeKet}_${src.tglTrans}.pdf`, 'application/pdf');
@@ -1384,6 +1486,7 @@ createApp({
             }
             isLoading.value = true; loadingMessage.value = 'Menyiapkan PDF Survey...';
             try {
+                await loadFigtreeLightForPDF();
                 const kunjScanB64 = (src.data_kunjungan?.mode === 'upload' && src.data_kunjungan?.scan_file_b64) ? src.data_kunjungan.scan_file_b64 : '';
                 const regScanB64 = (src.data_registrasi?.mode === 'upload' && src.data_registrasi?.scan_file_b64) ? src.data_registrasi.scan_file_b64 : '';
                 const safeCust = String(src.nama_customer).replace(/[^a-zA-Z0-9]/g, '_').substring(0, 35);
