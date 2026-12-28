@@ -410,18 +410,97 @@ createApp({
         });
         const loadKopImg = () => cachedKopImg;
 
+        const pdfPreview = reactive({
+            open: false,
+            loading: false,
+            fileName: 'Dokumen.pdf',
+            pages: 0,
+            zoom: 100,
+            blob: null
+        });
+
+        const closePdfPreviewModal = () => {
+            pdfPreview.open = false;
+            pdfPreview.loading = false;
+            pdfPreview.pages = 0;
+            pdfPreview.zoom = 100;
+            pdfPreview.blob = null;
+            const c = document.getElementById('efPdfCanvasContainer');
+            if (c) c.innerHTML = '';
+        };
+
+        const downloadPreviewPdf = () => {
+            if (!pdfPreview.blob) return;
+            const url = URL.createObjectURL(pdfPreview.blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = pdfPreview.fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        };
+
+        const openPdfPreviewModal = async (blob, fileName = 'Dokumen.pdf') => {
+            if (!blob) return;
+            pdfPreview.fileName = fileName;
+            pdfPreview.blob = blob;
+            pdfPreview.zoom = 100;
+            pdfPreview.pages = 0;
+            pdfPreview.loading = true;
+            pdfPreview.open = true;
+
+            await nextTick();
+            await new Promise((r) => setTimeout(r, 80));
+            const container = document.getElementById('efPdfCanvasContainer');
+            if (!container) { pdfPreview.loading = false; return; }
+            container.innerHTML = '';
+
+            if (!window.pdfjsLib) {
+                container.innerHTML = '<div class="p-6 text-center text-xs font-bold text-amber-700 bg-amber-50 rounded-2xl">Library Preview PDF belum termuat. Silakan klik tombol Download di atas.</div>';
+                pdfPreview.loading = false;
+                return;
+            }
+
+            try {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                const arrayBuffer = await blob.arrayBuffer();
+                const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                pdfPreview.pages = pdfDoc.numPages;
+                const scale = window.innerWidth < 640 ? 1.5 : 2.0;
+
+                for (let p = 1; p <= pdfDoc.numPages; p++) {
+                    const page = await pdfDoc.getPage(p);
+                    const vp = page.getViewport({ scale });
+                    const wrap = document.createElement('div');
+                    wrap.className = 'bg-white shadow-xl rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700';
+
+                    const lbl = document.createElement('div');
+                    lbl.className = 'px-3 py-1.5 bg-slate-100 text-slate-500 text-[10px] font-bold uppercase flex justify-between border-b';
+                    lbl.innerHTML = `<span>Halaman ${p} dari ${pdfDoc.numPages}</span><span>A4</span>`;
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = vp.width;
+                    canvas.height = vp.height;
+                    canvas.style.cssText = 'width:100%;height:auto;display:block;';
+                    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+
+                    wrap.appendChild(lbl);
+                    wrap.appendChild(canvas);
+                    container.appendChild(wrap);
+                }
+            } catch (err) {
+                container.innerHTML = '<div class="p-6 text-center text-xs font-bold text-rose-600 bg-rose-50 rounded-2xl">Gagal merender pratinjau PDF. Gunakan tombol Download di atas.</div>';
+            } finally {
+                pdfPreview.loading = false;
+            }
+        };
+
         const previewLocalPdf = async (b64DataUrl, fileName = 'Dokumen.pdf') => {
             if (!b64DataUrl) return;
             try {
                 const blob = new Blob([dataUrlToUint8Array(b64DataUrl)], { type: 'application/pdf' });
-                const url = URL.createObjectURL(blob);
-                const win = window.open(url, '_blank');
-                if (!win) {
-                    const a = document.createElement('a'); a.href = url;
-                    a.download = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                }
-                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                await openPdfPreviewModal(blob, fileName.replace(/[^a-zA-Z0-9._-]/g, '_'));
             } catch (err) { alert('❌ Gagal membuka file PDF: ' + err.message); }
         };
 
@@ -474,17 +553,28 @@ createApp({
             document.body.removeChild(a);
         };
 
+        const downloadShareFile = () => {
+            if (!shareModal.blobUrl) return;
+            const a = document.createElement('a');
+            a.href = shareModal.blobUrl;
+            a.download = shareModal.fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        };
+
         const openFileShareModal = (blob, fileName, mimeType, shareText = '', mode = 'pdf', autoOpenWa = false) => {
             if (shareModal.blobUrl) URL.revokeObjectURL(shareModal.blobUrl);
             const url = URL.createObjectURL(blob);
+            const finalText = shareText || `Halo, kirim dokumen E-Form (PDF):\n• Nama: ${(profile.name || '-').toUpperCase()}\n• Judul File: ${fileName}\n\n(File PDF terlampir)`;
             shareModal.mode = mode;
             shareModal.title = mode === 'json' ? 'File .JSON Siap Dikirim ke WA' : 'Dokumen PDF Siap';
             shareModal.fileName = fileName;
             shareModal.blob = blob;
             shareModal.blobUrl = url;
             shareModal.mimeType = mimeType;
-            shareModal.shareText = shareText;
-            const encText = encodeURIComponent(shareText);
+            shareModal.shareText = finalText;
+            const encText = encodeURIComponent(finalText);
             shareModal.waWebUrl = `https://web.whatsapp.com/send?phone=${WA_ADMIN_NUMBER}&text=${encText}`;
             shareModal.waUrl = isMobileDevice
                 ? `https://wa.me/${WA_ADMIN_NUMBER}?text=${encText}`
@@ -1864,7 +1954,8 @@ createApp({
 
         return {
             isDark, toggleDark, isLoading, loadingMessage, activeModule, isAnyFormOpen, canAccessSurvey,
-            shareModal, closeShareModal, triggerNativeShare,
+            shareModal, closeShareModal, triggerNativeShare, downloadShareFile,
+            pdfPreview, openPdfPreviewModal, closePdfPreviewModal, downloadPreviewPdf,
             themeList, activeTheme, showThemePicker, setTheme, searchDraft, parseNum, formatRp, terbilang, formatShortTime, formatDateID, splitCustomerSmart, previewLocalPdf, importPaketHp, deleteDraft,
             showProfileModal, profile, saveProfile, openProfileModal, hasDrawnSig, startSigDraw, moveSigDraw, endSigDraw, clearTtdCanvas, uploadTtdProfile,
             activeVoiceTarget, toggleVoice,

@@ -33,6 +33,7 @@
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
     <style>
         :root, .theme-emerald {
@@ -1377,23 +1378,78 @@
                 </p>
             </div>
 
-            <!-- Tombol Mode PDF (Anti-Blokir & Fresh Click) -->
+            <!-- Tombol Mode PDF (HP: Native Share | PC: WA Web + Auto Download) -->
             <div v-else class="space-y-2.5 pt-1">
-                <button type="button" @click="triggerNativeShare"
+                <button v-if="shareModal.isMobile" type="button" @click="triggerNativeShare"
                         class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
                     <i class="fas fa-share-square"></i> Bagikan PDF (WA / Aplikasi)
                 </button>
+                <a v-else :href="shareModal.waUrl" target="_blank" rel="noopener" @click="downloadShareFile"
+                   class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fab fa-whatsapp text-lg"></i> Bagikan via WA Web (085741660015)
+                </a>
                 <a :href="shareModal.blobUrl" :download="shareModal.fileName"
                    class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-2">
                     <i class="fas fa-download"></i> Download PDF ke Perangkat
                 </a>
-                <a :href="shareModal.blobUrl" target="_blank" rel="noopener"
-                   class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-2">
-                    <i class="fas fa-eye"></i> Buka / Preview PDF
-                </a>
+                <button type="button" @click="openPdfPreviewModal(shareModal.blob, shareModal.fileName)"
+                        class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-eye"></i> Preview PDF (Tanpa Download)
+                </button>
+                <p v-if="!shareModal.isMobile" class="text-[10.5px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Klik <b>Bagikan via WA Web</b> untuk otomatis mengunduh PDF dengan nama asli &amp; membuka chat WA Web, lalu seret/lampirkan file PDF-nya.
+                </p>
             </div>
 
             <button type="button" @click="closeShareModal" class="text-xs font-bold text-slate-400 hover:text-rose-500 pt-1">Tutup</button>
+        </div>
+    </div>
+
+    <!-- MODAL PREVIEW PDF INTERNAL (CANVAS PDF.JS — ANTI AUTO-DOWNLOAD) -->
+    <div v-if="pdfPreview.open" class="fixed inset-0 z-[1050] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" @click.self="closePdfPreviewModal">
+        <div class="bg-white dark:bg-dark-900 w-full max-w-5xl h-[92vh] rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col">
+            <div class="px-4 py-3 bg-slate-800 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-black uppercase tracking-wide truncate">Preview Dokumen PDF</h3>
+                        <p class="text-[10px] text-slate-300 truncate">{{ pdfPreview.fileName }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <div class="flex items-center bg-slate-700 rounded-xl p-0.5 text-xs font-bold">
+                        <button type="button" @click="pdfPreview.zoom = Math.max(50, pdfPreview.zoom - 25)" class="px-2 py-1 hover:bg-slate-600 rounded-lg">−</button>
+                        <span class="px-2 text-[11px] min-w-[44px] text-center">{{ pdfPreview.zoom }}%</span>
+                        <button type="button" @click="pdfPreview.zoom = Math.min(200, pdfPreview.zoom + 25)" class="px-2 py-1 hover:bg-slate-600 rounded-lg">+</button>
+                    </div>
+                    <button type="button" @click="downloadPreviewPdf"
+                            class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+                        <i class="fas fa-download"></i>
+                        <span class="hidden sm:inline">Download</span>
+                    </button>
+                    <button type="button" @click="closePdfPreviewModal"
+                            class="w-8 h-8 rounded-full bg-slate-700 hover:bg-rose-500 text-white flex items-center justify-center font-bold transition">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 bg-slate-200 dark:bg-dark-950 overflow-auto p-3 sm:p-6">
+                <div v-if="pdfPreview.loading" class="flex flex-col items-center justify-center py-16 text-slate-500 dark:text-slate-300 gap-3">
+                    <i class="fas fa-circle-notch fa-spin text-3xl text-emerald-500"></i>
+                    <p class="text-xs font-bold uppercase tracking-wider">Merender Halaman PDF...</p>
+                </div>
+                <div id="efPdfCanvasContainer"
+                     class="space-y-4 mx-auto transition-all duration-200"
+                     :style="{ width: pdfPreview.zoom + '%', maxWidth: pdfPreview.zoom <= 100 ? '900px' : 'none' }"></div>
+            </div>
+
+            <div class="px-4 py-2 bg-slate-100 dark:bg-dark-800 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 flex items-center justify-between shrink-0">
+                <span class="truncate">{{ pdfPreview.fileName }}</span>
+                <span v-if="pdfPreview.pages > 0" class="font-black whitespace-nowrap ml-2">{{ pdfPreview.pages }} Halaman</span>
+            </div>
         </div>
     </div>
 </div>

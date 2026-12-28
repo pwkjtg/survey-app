@@ -1,7 +1,7 @@
 // =========================================================
 // FILE: sw.js (Service Worker Auto-Update)
 // =========================================================
-const CACHE_NAME = 'eform-mobile-v2.0.9';
+const CACHE_NAME = 'eform-mobile-v2.0.10';
 const CACHE_DATE = '28 Des 2026';
 
 const CORE_ASSETS = [
@@ -15,6 +15,8 @@ const CORE_ASSETS = [
     'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
     'https://cdn.tailwindcss.com',
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
 ];
