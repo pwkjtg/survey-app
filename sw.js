@@ -1,9 +1,8 @@
 // =========================================================
-// FILE: sw.js (Service Worker Auto-Update GitHub Pages)
-// Naikkan versi CACHE_NAME setiap kali push update ke GitHub
+// FILE: sw.js (Service Worker Auto-Update)
 // =========================================================
-const CACHE_NAME = 'survey-lapangan-v1.0.13';
-const CACHE_DATE = '26 Des 2026';
+const CACHE_NAME = 'eform-mobile-v2.0.4';
+const CACHE_DATE = '28 Des 2026';
 
 const CORE_ASSETS = [
     './',
@@ -24,9 +23,7 @@ self.addEventListener('install', (event) => {
     self.skipWaiting();
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) =>
-            Promise.allSettled(
-                CORE_ASSETS.map((url) => cache.add(url).catch(() => null))
-            )
+            Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url).catch(() => null)))
         )
     );
 });
@@ -41,7 +38,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
-
     event.respondWith(
         fetch(event.request, { cache: 'no-cache' })
             .then((networkRes) => {

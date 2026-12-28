@@ -1,7 +1,7 @@
 {
-  "name": "Survey Report",
-  "short_name": "Survey Report",
-  "description": "Form Survey Report, Kunjungan, Registrasi Customer & Dokumentasi",
+  "name": "E-Form",
+  "short_name": "E-Form",
+  "description": "Pengajuan PPD, Kasbon (BSKK), dan Survey Report Customer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

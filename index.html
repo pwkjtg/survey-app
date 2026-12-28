@@ -6,13 +6,12 @@
     <meta id="meta-theme-color" name="theme-color" content="#059669">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Survey Report">
+    <meta name="apple-mobile-web-app-title" content="E-Form">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Survey Report</title>
-    <meta property="og:title" content="Survey Report">
-    <meta property="og:description" content="Form Survey Report, Kunjungan, Registrasi Customer &amp; Dokumentasi">
+    <title>E-Form — PPD, Kasbon &amp; Survey</title>
+    <meta property="og:title" content="E-Form">
+    <meta property="og:description" content="Form PPD, Kasbon (BSKK), dan Survey Report Customer (Offline-Ready)">
 
-    <!-- PWA Manifest & Ikon -->
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -36,66 +35,37 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <style>
-        /* ========================================= */
-        /* 5 TEMA WARNA DINAMIS MODERN               */
-        /* ========================================= */
         :root, .theme-emerald {
-            --t-primary: #059669;
-            --t-primary-hover: #047857;
-            --t-grad-1: #065f46;
-            --t-grad-2: #059669;
-            --t-grad-3: #0d9488;
-            --t-soft-bg: #ecfdf5;
-            --t-soft-text: #047857;
-            --t-soft-border: #a7f3d0;
+            --t-primary: #059669; --t-primary-hover: #047857;
+            --t-grad-1: #065f46; --t-grad-2: #059669; --t-grad-3: #0d9488;
+            --t-soft-bg: #ecfdf5; --t-soft-text: #047857; --t-soft-border: #a7f3d0;
             --t-ring: rgba(5, 150, 105, 0.35);
         }
         .theme-ocean {
-            --t-primary: #0284c7;
-            --t-primary-hover: #0369a1;
-            --t-grad-1: #0c4a6e;
-            --t-grad-2: #0284c7;
-            --t-grad-3: #0891b2;
-            --t-soft-bg: #f0f9ff;
-            --t-soft-text: #0369a1;
-            --t-soft-border: #bae6fd;
+            --t-primary: #0284c7; --t-primary-hover: #0369a1;
+            --t-grad-1: #0c4a6e; --t-grad-2: #0284c7; --t-grad-3: #0891b2;
+            --t-soft-bg: #f0f9ff; --t-soft-text: #0369a1; --t-soft-border: #bae6fd;
             --t-ring: rgba(2, 132, 199, 0.35);
         }
         .theme-royal {
-            --t-primary: #7c3aed;
-            --t-primary-hover: #6d28d9;
-            --t-grad-1: #4c1d95;
-            --t-grad-2: #7c3aed;
-            --t-grad-3: #4f46e5;
-            --t-soft-bg: #f5f3ff;
-            --t-soft-text: #6d28d9;
-            --t-soft-border: #ddd6fe;
+            --t-primary: #7c3aed; --t-primary-hover: #6d28d9;
+            --t-grad-1: #4c1d95; --t-grad-2: #7c3aed; --t-grad-3: #4f46e5;
+            --t-soft-bg: #f5f3ff; --t-soft-text: #6d28d9; --t-soft-border: #ddd6fe;
             --t-ring: rgba(124, 58, 237, 0.35);
         }
         .theme-sunset {
-            --t-primary: #e11d48;
-            --t-primary-hover: #be123c;
-            --t-grad-1: #881337;
-            --t-grad-2: #e11d48;
-            --t-grad-3: #ea580c;
-            --t-soft-bg: #fff1f2;
-            --t-soft-text: #be123c;
-            --t-soft-border: #fecdd3;
+            --t-primary: #e11d48; --t-primary-hover: #be123c;
+            --t-grad-1: #881337; --t-grad-2: #e11d48; --t-grad-3: #ea580c;
+            --t-soft-bg: #fff1f2; --t-soft-text: #be123c; --t-soft-border: #fecdd3;
             --t-ring: rgba(225, 29, 72, 0.35);
         }
         .theme-amber {
-            --t-primary: #d97706;
-            --t-primary-hover: #b45309;
-            --t-grad-1: #78350f;
-            --t-grad-2: #d97706;
-            --t-grad-3: #ea580c;
-            --t-soft-bg: #fffbeb;
-            --t-soft-text: #b45309;
-            --t-soft-border: #fde68a;
+            --t-primary: #d97706; --t-primary-hover: #b45309;
+            --t-grad-1: #78350f; --t-grad-2: #d97706; --t-grad-3: #ea580c;
+            --t-soft-bg: #fffbeb; --t-soft-text: #b45309; --t-soft-border: #fde68a;
             --t-ring: rgba(217, 119, 6, 0.35);
         }
 
-        /* Utility kelas tema */
         .bg-theme-grad { background: linear-gradient(135deg, var(--t-grad-1) 0%, var(--t-grad-2) 55%, var(--t-grad-3) 100%); }
         .bg-theme-btn { background-color: var(--t-primary); color: #ffffff; }
         .bg-theme-btn:hover { background-color: var(--t-primary-hover); }
@@ -109,10 +79,7 @@
         body { font-family: 'Figtree', sans-serif; -webkit-tap-highlight-color: transparent; }
         [v-cloak] { display: none !important; }
         input[type="text"], input[type="email"], input[type="date"], select, textarea {
-            font-size: 16px !important;
-            min-height: 44px;
-            padding: 10px 14px !important;
-            font-weight: 600;
+            font-size: 16px !important; min-height: 44px; padding: 10px 14px; font-weight: 600;
             transition: box-shadow 0.18s ease, border-color 0.18s ease;
         }
         input:focus, select:focus, textarea:focus {
@@ -137,17 +104,18 @@
         <p class="font-bold text-sm text-center">{{ loadingMessage }}</p>
     </div>
 
-    <!-- Header Modern dengan Efek Cahaya Halus -->
+    <!-- Header -->
     <header class="bg-theme-grad text-white px-4 sm:px-6 py-3.5 sticky top-0 z-30 shadow-lg rounded-b-3xl relative overflow-hidden">
         <div class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/10 blur-2xl"></div>
         <div class="w-full flex items-center justify-between gap-2 relative z-10">
             <div class="flex items-center gap-2 shrink-0">
                 <div class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-sm">
-                    <i class="fas fa-clipboard-check text-sm"></i>
+                    <i class="fas fa-file-signature text-sm"></i>
                 </div>
-                <h1 class="text-base sm:text-lg font-black tracking-tight whitespace-nowrap">
-                    Survey Report
-                </h1>
+                <div class="leading-tight">
+                    <h1 class="text-sm sm:text-base font-black tracking-tight whitespace-nowrap">E-Form</h1>
+                    <p class="text-[9px] font-bold text-white/80 uppercase tracking-wider">{{ profile.unit || 'Set Divisi' }}</p>
+                </div>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <button type="button" @click="showThemePicker = !showThemePicker"
@@ -163,7 +131,7 @@
                 <button type="button" @click="openProfileModal"
                         class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 min-w-0 transition active:scale-95">
                     <i class="fas fa-user-circle shrink-0"></i>
-                    <span class="max-w-[72px] sm:max-w-[140px] truncate uppercase">{{ profile.name || 'Profil' }}</span>
+                    <span class="max-w-[70px] sm:max-w-[135px] truncate uppercase">{{ profile.name || 'Profil' }}</span>
                 </button>
                 <button type="button" @click="toggleDark"
                         class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center shrink-0 transition active:scale-95"
@@ -174,7 +142,7 @@
         </div>
     </header>
 
-    <!-- Panel Pemilih Tema Warna (Muncul saat ikon Palet diklik) -->
+    <!-- Pemilih Tema Warna -->
     <div v-if="showThemePicker" class="px-4 sm:px-6 pt-3">
         <div class="bg-white dark:bg-dark-800 p-3.5 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
             <span class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
@@ -184,7 +152,7 @@
                 <button v-for="t in themeList" :key="t.id" type="button" @click="setTheme(t.id)"
                         class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border transition active:scale-95"
                         :class="activeTheme === t.id ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-sm' : 'bg-slate-50 dark:bg-dark-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'">
-                    <span class="w-3.5 h-3.5 rounded-full shadow-inner shrink-0" :style="{ backgroundColor: t.color }"></span>
+                    <span class="w-3.5 h-3.5 rounded-full shrink-0" :style="{ backgroundColor: t.color }"></span>
                     <span>{{ t.name }}</span>
                 </button>
                 <button type="button" @click="showThemePicker = false" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 text-xs font-black">✕</button>
@@ -192,739 +160,1175 @@
         </div>
     </div>
 
-    <main class="w-full px-4 sm:px-6 py-5 pb-24 space-y-5">
+    <!-- Navigasi Utama Modul (Otomatis menyembunyikan Survey jika Divisi = SALES) -->
+    <div v-if="!isAnyFormOpen" class="px-4 sm:px-6 pt-4">
+        <div class="bg-white dark:bg-dark-800 p-1.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 grid gap-1.5"
+             :class="canAccessSurvey ? 'grid-cols-3' : 'grid-cols-2'">
+            <button type="button" @click="activeModule = 'ppd'; searchDraft = ''"
+                    :class="activeModule === 'ppd' ? 'bg-purple-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
+                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black uppercase transition flex items-center justify-center gap-1.5">
+                <i class="fas fa-route"></i>
+                <span>PPD</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="activeModule === 'ppd' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'">{{ ppdDrafts.length }}</span>
+            </button>
+            <button type="button" @click="activeModule = 'bskk'; searchDraft = ''"
+                    :class="activeModule === 'bskk' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
+                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black uppercase transition flex items-center justify-center gap-1.5">
+                <i class="fas fa-wallet"></i>
+                <span>Kasbon</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="activeModule === 'bskk' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'">{{ bskkDrafts.length }}</span>
+            </button>
+            <button v-if="canAccessSurvey" type="button" @click="activeModule = 'survey'; searchDraft = ''"
+                    :class="activeModule === 'survey' ? 'bg-theme-btn shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
+                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black uppercase transition flex items-center justify-center gap-1.5">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Survey</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="activeModule === 'survey' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'">{{ surveyDrafts.length }}</span>
+            </button>
+        </div>
+    </div>
 
-        <!-- ================================================= -->
-        <!-- MODE 1: DAFTAR DRAFT LOKAL DI HP (INDEXEDDB)      -->
-        <!-- ================================================= -->
-        <template v-if="!showForm">
+    <main class="w-full px-4 sm:px-6 py-4 pb-24 space-y-5">
 
-            <!-- Banner Pemulihan Auto-Save -->
-            <div v-if="hasAutosave" class="bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-start gap-2.5">
-                    <i class="fas fa-history text-amber-600 dark:text-amber-400 text-lg mt-0.5 shrink-0"></i>
-                    <div>
-                        <p class="text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200">Ada ketikan terakhir yang belum selesai disimpan</p>
-                        <p class="text-[11px] text-amber-800/80 dark:text-amber-300/80 mt-0.5">
-                            Customer: <b>{{ autosavePreview || '(Belum diberi nama)' }}</b>. Klik <b>Lanjutkan</b> agar data tidak hilang.
-                        </p>
-                    </div>
-                </div>
-                <div class="flex gap-2 shrink-0">
-                    <button type="button" @click="restoreAutosave"
-                            class="flex-1 sm:flex-none px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black shadow-sm active:scale-95 transition">
-                        Lanjutkan
-                    </button>
-                    <button type="button" @click="discardAutosave"
-                            class="px-3 py-2 bg-white dark:bg-dark-800 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 rounded-xl text-xs font-bold active:scale-95 transition">
-                        Buang
-                    </button>
-                </div>
-            </div>
-
-            <!-- Hero Card & Statistik Ringkas -->
-            <div class="bg-white dark:bg-dark-800 p-5 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-xl badge-theme-soft flex items-center justify-center text-sm">
-                                <i class="fas fa-mobile-alt"></i>
-                            </span>
-                            <span>Draft Survey Lapangan</span>
-                        </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                            Isi form di mana saja (offline-ready). Bisa langsung <b>Download / Share PDF</b> dari HP, atau klik <b>Kirim ke Kantor (.JSON)</b>.
-                        </p>
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-2 shrink-0">
-                        <label class="w-full sm:w-auto px-4 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-100 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-                               title="Buka atau edit ulang file .JSON dari WhatsApp / Memori HP">
-                            <i class="fas fa-file-import text-theme"></i> Import .JSON
-                            <input type="file" accept=".json,application/json" multiple @change="importPaketHp" class="hidden">
-                        </label>
-                        <button type="button" @click="openNewForm"
-                                class="w-full sm:w-auto px-5 py-3 bg-theme-btn rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2 whitespace-nowrap">
-                            <i class="fas fa-plus-circle text-base"></i> Buat Survey Baru
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 3 Kartu Statistik Mini + Pencarian -->
-                <div v-if="draftList.length > 0" class="pt-3 border-t border-slate-100 dark:border-slate-700/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div class="grid grid-cols-3 gap-2">
-                        <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-900 border border-slate-200/70 dark:border-slate-700 text-center">
-                            <p class="text-[10px] font-bold text-slate-400 uppercase">Total</p>
-                            <p class="text-sm font-black text-slate-800 dark:text-white">{{ draftStats.total }}</p>
-                        </div>
-                        <div class="px-3 py-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 text-center">
-                            <p class="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase">Belum Kirim</p>
-                            <p class="text-sm font-black text-amber-700 dark:text-amber-300">{{ draftStats.pending }}</p>
-                        </div>
-                        <div class="px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 text-center">
-                            <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">Terkirim</p>
-                            <p class="text-sm font-black text-emerald-700 dark:text-emerald-300">{{ draftStats.exported }}</p>
-                        </div>
-                    </div>
-                    <div class="relative flex-1 md:max-w-sm">
-                        <i class="fas fa-search absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
-                        <input type="text" v-model="searchDraft" placeholder="Cari nama customer / alamat..."
-                               class="w-full !pl-9 bg-slate-50 dark:bg-dark-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none">
-                    </div>
-                </div>
-            </div>
-
-            <div v-if="draftList.length === 0" class="py-16 bg-white dark:bg-dark-800 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2.5">
-                <div class="w-16 h-16 mx-auto rounded-2xl badge-theme-soft flex items-center justify-center text-2xl">
-                    <i class="fas fa-clipboard-list"></i>
-                </div>
-                <p class="text-sm font-black text-slate-600 dark:text-slate-300">Belum ada draft survey di perangkat ini</p>
-                <p class="text-xs text-slate-400 max-w-xs mx-auto">Klik tombol <b>Buat Survey Baru</b> di atas untuk mulai mengisi laporan di lapangan.</p>
-            </div>
-
-            <div v-else-if="filteredDraftList.length === 0" class="py-10 bg-white dark:bg-dark-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-center text-xs font-bold text-slate-400">
-                Tidak ada draft yang cocok dengan "{{ searchDraft }}".
-            </div>
-
-            <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div v-for="item in filteredDraftList" :key="item.localId"
-                     class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm hover:shadow-md border border-slate-200/90 dark:border-slate-700 relative overflow-hidden flex flex-col justify-between transition">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5" :class="item.exportedAt ? 'bg-emerald-500' : 'bg-amber-500'"></div>
-                    <div class="pl-3 space-y-1.5">
-                        <div class="flex items-start justify-between gap-2">
-                            <h3 class="font-black text-sm text-slate-800 dark:text-white uppercase break-words leading-snug">{{ item.nama_customer }}</h3>
-                        </div>
-
-                        <!-- Badge Status Kirim ke Kantor -->
+        <!-- ========================================================= -->
+        <!-- MODUL 1: PPD (PERJALANAN DINAS)                           -->
+        <!-- ========================================================= -->
+        <template v-if="activeModule === 'ppd'">
+            <template v-if="!showPpdForm">
+                <div class="bg-white dark:bg-dark-800 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <span v-if="item.exportedAt" class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">
-                                <i class="fas fa-check-circle"></i> Sudah Export ({{ formatShortTime(item.exportedAt) }})
-                            </span>
-                            <span v-else class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">
-                                <i class="fas fa-clock"></i> Belum Export ke Kantor
-                            </span>
+                            <h2 class="text-base sm:text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 flex items-center justify-center text-sm"><i class="fas fa-route"></i></span>
+                                <span>Pengajuan Perjalanan Dinas (PPD)</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Isi jadwal kunjungan &amp; perkiraan biaya dari HP (bisa sekalian buat Kasbon), lalu kirim file <b>.JSON</b> ke kantor.</p>
                         </div>
-
-                        <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                            <i class="far fa-calendar-alt text-theme mr-1"></i> {{ item.tanggal_visit }}
-                            <span v-if="item.surveyor_name"> • {{ item.surveyor_name }}</span>
-                        </p>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 uppercase">
-                            <i class="fas fa-map-marker-alt text-theme mr-1"></i> {{ item.alamat_visit || '-' }}
-                        </p>
-                        <div class="flex flex-wrap gap-1.5 pt-1">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                                📷 {{ (item.foto_dokumentasi_b64 || []).length }} Foto
-                            </span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                                📎 {{ Object.keys(item.data_registrasi?.lampiran_files_b64 || {}).length }} Lampiran
-                            </span>
-                            <span v-if="item.data_kunjungan?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                                📄 Scan Kunjungan ✓
-                            </span>
-                            <span v-if="item.data_registrasi?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-fuchsia-50 dark:bg-fuchsia-900/40 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-200 dark:border-fuchsia-800">
-                                📄 Scan Registrasi ✓
-                            </span>
+                        <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+                            <label class="w-full sm:w-auto px-4 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-100 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
+                                <i class="fas fa-file-import text-purple-600 dark:text-purple-400"></i> Import .JSON
+                                <input type="file" accept=".json,application/json" multiple @change="importPaketHp" class="hidden">
+                            </label>
+                            <button type="button" @click="openNewPpd"
+                                    class="w-full sm:w-auto px-5 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fas fa-plus-circle text-base"></i> Buat PPD Baru
+                            </button>
                         </div>
                     </div>
-
-                    <div class="pl-3 space-y-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
-                        <!-- Baris 1: Edit, Download PDF Lengkap, Hapus -->
-                        <div class="flex gap-1.5">
-                            <button type="button" @click="editDraft(item)"
-                                    class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-blue-300 rounded-xl text-[11px] font-bold active:scale-95 transition flex items-center justify-center gap-1">
-                                <i class="fas fa-edit"></i> Edit
-                            </button>
-                            <button type="button" @click="cetakPdfLapangan(item, 'all')"
-                                    class="flex-[1.5] py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1"
-                                    title="Download / Bagikan PDF Lengkap">
-                                <i class="fas fa-file-pdf"></i> Download PDF All
-                            </button>
-                            <button type="button" @click="deleteDraft(item.localId)"
-                                    class="w-9 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-xl text-xs font-bold active:scale-95 transition flex items-center justify-center shrink-0">
-                                <i class="fas fa-trash-alt"></i>
-                            </button>
+                    <div v-if="ppdDrafts.length > 0" class="pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-slate-500">Total: <b class="text-purple-600">{{ ppdDrafts.length }}</b> Draft PPD</span>
+                        <div class="relative flex-1 sm:max-w-xs">
+                            <i class="fas fa-search absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                            <input type="text" v-model="searchDraft" placeholder="Cari kota / tanggal / keperluan..." class="w-full !pl-9 bg-slate-50 dark:bg-dark-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none">
                         </div>
-                        <!-- Baris 2: Kirim Data ke Server Kantor -->
-                        <button type="button" @click="exportPaket(item)"
-                                class="w-full py-2 bg-theme-btn rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5"
-                                title="Export file .JSON untuk di-import ke Database Kantor">
-                            <i class="fas fa-paper-plane"></i> {{ item.exportedAt ? 'Kirim Ulang ke Kantor (.JSON)' : 'Kirim Data ke Kantor (File .JSON)' }}
-                        </button>
-                        <!-- Baris 3: PDF Per Form -->
-                        <div class="grid grid-cols-4 gap-1">
-                            <button type="button" @click="cetakPdfLapangan(item, 'report')"
-                                    class="py-1.5 px-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg text-[10px] font-bold truncate active:scale-95 transition">
-                                Report
-                            </button>
-                            <button type="button" @click="cetakPdfLapangan(item, 'kunjungan')"
-                                    class="py-1.5 px-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg text-[10px] font-bold truncate active:scale-95 transition">
-                                Kunjungan
-                            </button>
-                            <button type="button" @click="cetakPdfLapangan(item, 'registrasi')"
-                                    class="py-1.5 px-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 rounded-lg text-[10px] font-bold truncate active:scale-95 transition">
-                                Registrasi
-                            </button>
-                            <button type="button" @click="cetakPdfLapangan(item, 'dokumentasi')"
-                                    class="py-1.5 px-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-[10px] font-bold truncate active:scale-95 transition">
-                                Foto
+                    </div>
+                </div>
+
+                <div v-if="ppdDrafts.length === 0" class="py-14 bg-white dark:bg-dark-800 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 flex items-center justify-center text-2xl"><i class="fas fa-route"></i></div>
+                    <p class="text-sm font-black text-slate-600 dark:text-slate-300">Belum ada draft PPD di perangkat ini</p>
+                    <p class="text-xs text-slate-400">Klik <b>Buat PPD Baru</b> untuk mengajukan rencana perjalanan dinas.</p>
+                </div>
+
+                <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div v-for="item in filteredPpdDrafts" :key="item.localId"
+                         class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 relative overflow-hidden flex flex-col justify-between">
+                        <div class="absolute left-0 top-0 bottom-0 w-1.5" :class="item.exportedAt ? 'bg-purple-600' : 'bg-amber-500'"></div>
+                        <div class="pl-3 space-y-1.5">
+                            <h3 class="font-black text-sm text-slate-800 dark:text-white uppercase leading-snug break-words">{{ item.tujuan || 'TUJUAN BELUM DIISI' }}</h3>
+                            <div>
+                                <span v-if="item.exportedAt" class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">
+                                    <i class="fas fa-check-circle"></i> Sudah Export ({{ formatShortTime(item.exportedAt) }})
+                                </span>
+                                <span v-else class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">
+                                    <i class="fas fa-clock"></i> Belum Export ke Kantor
+                                </span>
+                            </div>
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                                <i class="far fa-calendar-alt text-purple-500 mr-1"></i> {{ item.tglMulai }} s/d {{ item.tglSelesai }}
+                            </p>
+                            <p class="text-xs font-black text-purple-700 dark:text-purple-300">Perkiraan Biaya: {{ formatRp(item.biaya) }}</p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">🗓️ {{ (item.jadwal || []).length }} Jadwal</span>
+                                <span v-if="item.transportasi" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">🚗 {{ item.transportasi }}</span>
+                                <span v-if="item.autoBuatKasbon" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">💰 + Kasbon</span>
+                                <span v-if="item.lampiranB64" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">📎 Lampiran ✓</span>
+                            </div>
+                        </div>
+                        <div class="pl-3 space-y-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
+                            <div class="flex gap-1.5">
+                                <button type="button" @click="editPpdDraft(item)" class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-blue-300 rounded-xl text-[11px] font-bold active:scale-95 transition flex items-center justify-center gap-1"><i class="fas fa-edit"></i> Edit</button>
+                                <button type="button" @click="cetakPdfPpd(item)" class="flex-[1.4] py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition flex items-center justify-center gap-1"><i class="fas fa-file-pdf"></i> PDF PPD</button>
+                                <button type="button" @click="deleteDraft(item.localId)" class="w-9 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 rounded-xl text-xs font-bold active:scale-95 transition flex items-center justify-center shrink-0"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                            <button type="button" @click="exportPpdPaket(item)" class="w-full py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5">
+                                <i class="fas fa-paper-plane"></i> {{ item.exportedAt ? 'Kirim Ulang ke Kantor (.JSON)' : 'Kirim Data ke Kantor (.JSON)' }}
                             </button>
                         </div>
                     </div>
                 </div>
-            </div>
+            </template>
 
-            <!-- Info Versi Aplikasi (Auto-baca dari sw.js) -->
-            <div class="pt-4 text-center">
-                <div class="inline-flex flex-col items-center px-4 py-2.5 bg-white/80 dark:bg-dark-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 dark:text-slate-400 shadow-sm">
-                    <span>
-                        <i class="fas fa-rocket text-theme mr-1"></i>
-                        Versi: <b class="sl-version-text text-theme">Memuat...</b>
-                    </span>
-                    <span class="text-[10px] opacity-80 mt-0.5">Update: <span class="sl-date-text">-</span></span>
-                </div>
-            </div>
-        </template>
-
-        <!-- ================================================= -->
-        <!-- MODE 2: FORM PENGISIAN 4 TAB                      -->
-        <!-- ================================================= -->
-        <template v-else>
-            <!-- Top Bar Form + Progress Kelengkapan -->
-            <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                <div class="flex items-center justify-between gap-2">
+            <!-- FORM INPUT PPD (3 LANGKAH CEPAT — SAMA DENGAN KANTOR) -->
+            <template v-else>
+                <!-- Bar Profil Ringkas + Penanda Mode -->
+                <div class="bg-white dark:bg-dark-800 px-4 py-3.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <button type="button" @click="closeFormCancel" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 flex items-center justify-center shrink-0 transition">
+                        <button type="button" @click="showPpdForm = false" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0">
                             <i class="fas fa-arrow-left"></i>
                         </button>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 hidden sm:flex">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
                         <div class="min-w-0">
-                            <h3 class="text-sm sm:text-base font-black uppercase truncate">{{ form.localId ? 'Edit Draft Survey' : 'Input Survey Report' }}</h3>
-                            <p v-if="autoSaveLabel" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                                <i class="fas fa-check-circle mr-0.5"></i> {{ autoSaveLabel }}
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pemohon PPD</p>
+                            <p class="text-xs sm:text-sm font-black text-slate-800 dark:text-white uppercase truncate">
+                                {{ profile.name || 'PEMOHON' }} <span class="font-semibold text-emerald-600 dark:text-emerald-400">• {{ profile.unit || '-' }}</span>
                             </p>
                         </div>
                     </div>
-                    <span class="text-[11px] font-black px-2.5 py-1 rounded-full badge-theme-soft shrink-0">
-                        {{ formProgress.percent }}% Terisi
+                    <span v-if="ppdForm.localId" class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                        ✏️ Mode Edit Draft
+                    </span>
+                    <span v-else class="px-3 py-1 rounded-full text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-dark-900">
+                        3 Langkah Pengisian Cepat
                     </span>
                 </div>
-                <!-- Progress Bar -->
-                <div class="w-full h-2 bg-slate-100 dark:bg-dark-900 rounded-full overflow-hidden">
-                    <div class="h-full bg-theme-grad rounded-full transition-all duration-300" :style="{ width: formProgress.percent + '%' }"></div>
-                </div>
-            </div>
 
-            <!-- INFORMASI UTAMA -->
-            <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2.5 flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-lg badge-theme-soft flex items-center justify-center text-[11px]"><i class="fas fa-building"></i></span>
-                    <span>Informasi Utama</span>
-                </h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div class="sm:col-span-2">
-                        <label class="field-lbl">Nama Customer <span class="text-red-500">*</span></label>
-                        <input type="text" v-model="form.nama_customer" placeholder="Ketik nama customer..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
-                    </div>
-                    <div>
-                        <label class="field-lbl">Kode Customer (Opsional)</label>
-                        <input type="text" v-model="form.kode_customer" placeholder="-" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
-                    </div>
-                    <div>
-                        <label class="field-lbl">Tanggal Visit <span class="text-red-500">*</span></label>
-                        <input type="date" v-model="form.tanggal_visit" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                    </div>
-                    <div>
-                        <label class="field-lbl">PIC Customer (Nama &amp; Posisi)</label>
-                        <input type="text" v-model="form.pic_customer" placeholder="Cth: Ibu Catur (Purchasing)" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                    </div>
-                    <div>
-                        <label class="field-lbl">Surveyor</label>
-                        <input type="text" v-model="form.surveyor_name" placeholder="Nama Surveyor" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
-                    </div>
-                    <div class="sm:col-span-2 lg:col-span-3">
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="field-lbl !mb-0">Alamat Visit</label>
-                            <button type="button" @click="toggleVoice('alamat_visit')"
-                                    :class="activeVoiceTarget === 'alamat_visit' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'"
-                                    class="px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition">
-                                <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'alamat_visit' ? 'Stop' : 'Dikte' }}
-                            </button>
-                        </div>
-                        <textarea rows="2" v-model="form.alamat_visit" placeholder="Alamat lengkap lokasi kunjungan..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none resize-none"></textarea>
-                    </div>
-                </div>
-            </div>
-
-            <!-- NAVIGASI 4 TAB (DENGAN INDIKATOR SUDAH TERISI) -->
-            <div id="tab-anchor" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white/95 dark:bg-dark-800/95 backdrop-blur-md p-2 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 sticky top-[66px] z-20">
-                <button type="button" @click="activeTab = 'report'"
-                        :class="activeTab === 'report' ? 'bg-theme-btn shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
-                        class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
-                    <span v-if="formProgress.filledTabs.report" class="w-2 h-2 rounded-full bg-emerald-300 shrink-0" :class="activeTab === 'report' ? 'bg-white' : 'bg-emerald-500'"></span>
-                    <span class="truncate">1. Survey Report</span>
-                </button>
-                <button type="button" @click="activeTab = 'kunjungan'"
-                        :class="activeTab === 'kunjungan' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
-                        class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
-                    <span v-if="formProgress.filledTabs.kunjungan" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'kunjungan' ? 'bg-white' : 'bg-emerald-500'"></span>
-                    <span class="truncate">2. Kunjungan</span>
-                </button>
-                <button type="button" @click="activeTab = 'registrasi'"
-                        :class="activeTab === 'registrasi' ? 'bg-purple-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
-                        class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
-                    <span v-if="formProgress.filledTabs.registrasi" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'registrasi' ? 'bg-white' : 'bg-emerald-500'"></span>
-                    <span class="truncate">3. Registrasi/Upd</span>
-                </button>
-                <button type="button" @click="activeTab = 'dokumentasi'"
-                        :class="activeTab === 'dokumentasi' ? 'bg-amber-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
-                        class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
-                    <span v-if="formProgress.filledTabs.dokumentasi" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'dokumentasi' ? 'bg-white' : 'bg-emerald-500'"></span>
-                    <span class="truncate">4. Foto ({{ form.foto_dokumentasi_b64.length }})</span>
-                </button>
-            </div>
-
-            <!-- TAB 1: SURVEY REPORT -->
-            <div v-show="activeTab === 'report'" class="space-y-5">
-                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2.5 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg badge-theme-soft flex items-center justify-center text-[11px]"><i class="fas fa-industry"></i></span>
-                        <span>A. Hasil Investigasi Operasional</span>
-                    </h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div v-for="f in reportFieldsPart1" :key="f.key">
-                            <label class="field-lbl">{{ f.label }}</label>
-                            <input type="text" v-model="form.data_survey_report[f.key]" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                        </div>
-
-                        <!-- Performa Pembayaran Buyer -->
-                        <div class="md:col-span-2 bg-slate-50 dark:bg-dark-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-                            <label class="field-lbl">Performa Pembayaran Buyer</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <label v-for="p in [{v:'Baik',d:'OD <= 7 hr'},{v:'Fair',d:'7 < OD < 30 hr'},{v:'Buruk',d:'OD >= 30 hr'}]" :key="p.v"
-                                       class="flex items-center gap-2 p-2.5 rounded-xl border bg-white dark:bg-dark-800 cursor-pointer transition"
-                                       :class="form.data_survey_report.performa_pembayaran_buyer === p.v ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-700'">
-                                    <input type="radio" :value="p.v" v-model="form.data_survey_report.performa_pembayaran_buyer">
-                                    <span class="text-xs font-bold">{{ p.v }} <span class="block text-[10px] font-normal text-slate-400">{{ p.d }}</span></span>
-                                </label>
+                <!-- LANGKAH 1: JADWAL & TUJUAN KUNJUNGAN -->
+                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700 pb-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shrink-0"
+                                  :class="ppdForm.jadwal.length > 0 ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'">1</span>
+                            <div>
+                                <h2 class="text-xs sm:text-sm font-black text-slate-800 dark:text-white uppercase tracking-wide">Jadwal &amp; Tujuan Kunjungan <span class="text-red-500">*</span></h2>
+                                <p class="text-[10px] text-slate-400">Tanggal berangkat, kota tujuan, dan keperluan otomatis terangkum dari jadwal ini.</p>
                             </div>
-                            <input type="text" v-model="form.data_survey_report.performa_pembayaran_ket" placeholder="Catatan performa (opsional)..." class="w-full bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
                         </div>
+                        <span v-if="ppdForm.jadwal.length > 0" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0">
+                            {{ ppdForm.jadwal.length }} Jadwal
+                        </span>
+                    </div>
 
-                        <!-- Nilai Klaim Omzet (Multi-baris + Bullet/Number + Mic) -->
-                        <div class="md:col-span-2">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                                <label class="field-lbl !mb-0">Nilai (Klaim) Omzet Penjualan / Bulan</label>
-                                <div class="flex flex-wrap gap-1">
-                                    <button type="button" @click="toggleVoice('omzet_per_bulan')"
-                                            :class="activeVoiceTarget === 'omzet_per_bulan' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'"
-                                            class="px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
-                                        <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'omzet_per_bulan' ? 'Stop' : 'Mic' }}
-                                    </button>
-                                    <button type="button" @click="applyListFormat('omzet_per_bulan','bullet')" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-700 text-[10px] font-bold">• Bullet</button>
-                                    <button type="button" @click="applyListFormat('omzet_per_bulan','number')" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-700 text-[10px] font-bold">1. Nomor</button>
-                                    <button type="button" @click="applyListFormat('omzet_per_bulan','plain')" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-700 text-[10px] font-bold">Polos</button>
+                    <div :class="ppdForm.jadwal.length === 0 ? 'space-y-3' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'">
+                        <div v-if="ppdForm.jadwal.length === 0"
+                             @click="openJadwalModal(-1)"
+                             class="p-6 border-2 border-dashed border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-900/10 rounded-xl text-center cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition">
+                            <i class="fas fa-calendar-plus text-2xl text-emerald-500 mb-2"></i>
+                            <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Belum ada jadwal kunjungan</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Klik kotak ini atau tombol di bawah untuk mulai mengisi tujuan perjalanan.</p>
+                        </div>
+                        <div v-else v-for="(row, index) in ppdForm.jadwal" :key="index"
+                             class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700 relative overflow-hidden group flex flex-col h-full hover:shadow-md transition-all">
+                            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-500"></div>
+                            <div class="pl-3 flex flex-col flex-grow">
+                                <div class="flex justify-between items-start mb-2.5 gap-2">
+                                    <h4 class="font-black text-sm text-slate-800 dark:text-slate-100 uppercase line-clamp-2 leading-snug">{{ row.kota ? row.kota.replace(/,\s*$/, '') : 'KOTA TUJUAN' }}</h4>
+                                    <span class="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 px-2.5 py-1 rounded-full text-[10px] font-black whitespace-nowrap shadow-sm">{{ formatDateID(row.tgl) }}</span>
+                                </div>
+                                <div class="bg-slate-50 dark:bg-slate-700/50 p-2.5 rounded-lg text-xs text-slate-600 dark:text-slate-300 mb-2 line-clamp-3 leading-relaxed border border-slate-100 dark:border-slate-700/50">
+                                    <b class="text-slate-500 dark:text-slate-400">Instansi:</b> {{ row.perusahaan ? row.perusahaan.replace(/[;,\s]+$/, '') : '-' }}
+                                </div>
+                                <p class="text-xs font-medium text-amber-600 dark:text-amber-400 leading-relaxed flex-grow line-clamp-3">{{ row.keperluan || '-' }}</p>
+                                <p v-if="row.omzet && parseNum(row.omzet) > 0" class="text-[11px] font-black text-emerald-600 dark:text-emerald-400 mt-1.5">
+                                    Omzet: {{ formatRp(row.omzet) }}
+                                </p>
+                                <div class="flex gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-700">
+                                    <button type="button" @click="openJadwalModal(index)" class="flex-1 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300 text-xs font-bold rounded-lg hover:bg-blue-100 active:scale-95 transition">Edit</button>
+                                    <button type="button" @click="removePpdJadwal(index)" class="flex-1 py-2 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 text-xs font-bold rounded-lg hover:bg-red-100 active:scale-95 transition">Hapus</button>
                                 </div>
                             </div>
-                            <textarea rows="4" v-model="form.data_survey_report.omzet_per_bulan" @keydown.enter="handleListEnter($event,'omzet_per_bulan')" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea>
                         </div>
+                    </div>
 
-                        <div v-for="f in reportFieldsPart2" :key="f.key">
-                            <label class="field-lbl">{{ f.label }}</label>
-                            <input type="text" v-model="form.data_survey_report[f.key]" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                    <button type="button" @click="openJadwalModal(-1)"
+                            class="mt-4 w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>{{ ppdForm.jadwal.length === 0 ? 'Isi Jadwal Kunjungan' : 'Tambah Jadwal Lainnya' }}</span>
+                    </button>
+
+                    <!-- Ringkasan Otomatis Header -->
+                    <div v-if="ppdForm.jadwal.length > 0" class="mt-4 p-3.5 rounded-xl bg-slate-50 dark:bg-dark-900 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase block">Rencana Tanggal (Otomatis)</span>
+                            <span class="font-black text-slate-800 dark:text-white">
+                                {{ ppdForm.tglMulai === ppdForm.tglSelesai ? formatDateID(ppdForm.tglMulai) : formatDateID(ppdForm.tglMulai) + ' s/d ' + formatDateID(ppdForm.tglSelesai) }}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase block">Kota Tujuan (Otomatis)</span>
+                            <span class="font-black text-emerald-700 dark:text-emerald-400 uppercase">
+                                {{ [...new Set(ppdForm.jadwal.flatMap(j => String(j.kota || '').split(',').map(s => s.trim()).filter(Boolean).map(s => (j.tgl ? '(' + String(j.tgl).split('-').slice(1).reverse().join('/') + ') ' : '') + s)))].join(', ') || '-' }}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase block">Customer / Instansi (Otomatis)</span>
+                            <span class="font-black text-slate-800 dark:text-slate-200 uppercase">
+                                {{ [...new Set(ppdForm.jadwal.flatMap(j => splitCustomerSmart(j.perusahaan).map(s => (j.tgl ? '(' + String(j.tgl).split('-').slice(1).reverse().join('/') + ') ' : '') + s)))].join('; ') || '-' }}
+                            </span>
                         </div>
                     </div>
                 </div>
 
+                <!-- LANGKAH 2: TRANSPORTASI, BIAYA & TGL PENGAJUAN -->
                 <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2.5 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg badge-theme-soft flex items-center justify-center text-[11px]"><i class="fas fa-handshake"></i></span>
-                        <span>B. Transaksi dengan Pura</span>
-                    </h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="md:col-span-2">
-                            <label class="field-lbl">Alamat Pengiriman Barang</label>
-                            <textarea rows="2" v-model="form.data_survey_report.alamat_pengiriman" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none resize-none"></textarea>
-                        </div>
-                        <div><label class="field-lbl">PIC Konfirmasi Invoice &amp; Pembayaran</label><input type="text" v-model="form.data_survey_report.pic_invoice_bayar" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
-                        <div><label class="field-lbl">Hari Khusus Penerimaan Invoice</label><input type="text" v-model="form.data_survey_report.hari_khusus_invoice" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
-                        <div><label class="field-lbl">Dokumen Penagihan</label><input type="text" v-model="form.data_survey_report.dokumen_penagihan" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
-                        <div><label class="field-lbl">Detail TOP</label><input type="text" v-model="form.data_survey_report.detail_top" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
-                        <div class="md:col-span-2"><label class="field-lbl">Metode Pembayaran</label><input type="text" v-model="form.data_survey_report.metode_pembayaran" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
-                    </div>
-                </div>
-
-                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2.5 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg badge-theme-soft flex items-center justify-center text-[11px]"><i class="fas fa-binoculars"></i></span>
-                        <span>C. Hasil Observasi &amp; Informasi Tambahan</span>
-                    </h4>
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <label class="field-lbl !mb-0">Observasi</label>
-                            <div class="flex flex-wrap gap-1">
-                                <button type="button" @click="toggleVoice('observasi')"
-                                        :class="activeVoiceTarget === 'observasi' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'"
-                                        class="px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
-                                    <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'observasi' ? 'Stop' : 'Mic' }}
-                                </button>
-                                <button type="button" @click="applyListFormat('observasi','bullet')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">• Bullet</button>
-                                <button type="button" @click="applyListFormat('observasi','number')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 text-[10px] font-bold">1. Nomor</button>
-                                <button type="button" @click="applyListFormat('observasi','plain')" class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Polos</button>
-                            </div>
-                        </div>
-                        <textarea rows="5" v-model="form.data_survey_report.observasi" @keydown.enter="handleListEnter($event,'observasi')" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea>
-                    </div>
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <label class="field-lbl !mb-0">Informasi Tambahan</label>
-                            <div class="flex flex-wrap gap-1">
-                                <button type="button" @click="toggleVoice('informasi_tambahan')"
-                                        :class="activeVoiceTarget === 'informasi_tambahan' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'"
-                                        class="px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
-                                    <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'informasi_tambahan' ? 'Stop' : 'Mic' }}
-                                </button>
-                                <button type="button" @click="applyListFormat('informasi_tambahan','bullet')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">• Bullet</button>
-                                <button type="button" @click="applyListFormat('informasi_tambahan','number')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 text-[10px] font-bold">1. Nomor</button>
-                                <button type="button" @click="applyListFormat('informasi_tambahan','plain')" class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Polos</button>
-                            </div>
-                        </div>
-                        <textarea rows="5" v-model="form.data_survey_report.informasi_tambahan" @keydown.enter="handleListEnter($event,'informasi_tambahan')" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 2: FORM KUNJUNGAN (2 PILIHAN MODE - DEFAULT UPLOAD) -->
-            <div v-show="activeTab === 'kunjungan'" class="space-y-5">
-                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
-                    <div>
-                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest">Pilih Metode Form Kunjungan</h4>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Upload foto/scan form kertas yang sudah TTD &amp; stempel basah Customer, atau ketik langsung di form digital.</p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button" @click="form.data_kunjungan.mode = 'upload'"
-                                :class="(form.data_kunjungan.mode || 'upload') === 'upload' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
-                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
-                            <i class="fas fa-file-upload"></i> Upload Scan / Foto
-                        </button>
-                        <button type="button" @click="form.data_kunjungan.mode = 'form'"
-                                :class="form.data_kunjungan.mode === 'form' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
-                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
-                            <i class="fas fa-keyboard"></i> Isi Form Digital
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Mode Upload Scan Fisik -->
-                <div v-if="(form.data_kunjungan.mode || 'upload') === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-700 pb-3">
+                        <span class="w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shrink-0"
+                              :class="ppdForm.transportasi ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'">2</span>
                         <div>
-                            <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest">Upload Form Kunjungan Fisik (TTD &amp; Stempel)</h4>
-                            <p class="text-[11px] text-slate-400">Foto kertas yang sudah TTD &amp; stempel customer (otomatis dikompres ke PDF).</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <label class="px-3.5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
-                                <i class="fas fa-camera"></i> Kamera
-                                <input type="file" accept="image/*" capture="environment" @change="uploadKunjunganLokal" class="hidden">
-                            </label>
-                            <label class="px-3.5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
-                                <i class="fas fa-file-pdf"></i> Galeri / PDF
-                                <input type="file" accept="application/pdf,image/*" multiple @change="uploadKunjunganLokal" class="hidden">
-                            </label>
+                            <h2 class="text-xs sm:text-sm font-black text-slate-800 dark:text-white uppercase tracking-wide">Transportasi, Biaya &amp; Tgl Pengajuan</h2>
+                            <p class="text-[10px] text-slate-400">Pilih transportasi / ketik plat nomor kendaraan &amp; isi estimasi biaya.</p>
                         </div>
                     </div>
 
-                    <div v-if="form.data_kunjungan.scan_file_b64" class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button v-for="tr in presetTransport" :key="tr" type="button" @click="ppdForm.transportasi = tr"
+                                :class="ppdForm.transportasi === tr ? 'bg-purple-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200'"
+                                class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition">
+                            {{ tr }}
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="field-lbl">Kendaraan / Transportasi</label>
+                            <input type="text" v-model="ppdForm.transportasi" placeholder="CTH: K 1234 AB / KERETA API"
+                                   class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl text-center uppercase tracking-wider outline-none">
+                        </div>
+                        <div>
+                            <label class="field-lbl">Perkiraan Biaya (Rp)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-3 text-emerald-500 font-bold text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" v-model="ppdForm.biayaFormatted" @input="onPpdBiayaInput" placeholder="0"
+                                       class="w-full !pl-10 bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl font-black text-emerald-600 dark:text-emerald-400 outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="field-lbl">Tgl Pengajuan (Tgl Surat PDF)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-3.5 text-emerald-500"><i class="fas fa-calendar-check text-sm"></i></span>
+                                <input type="date" v-model="ppdForm.tglPengajuan"
+                                       class="w-full !pl-10 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl font-bold text-emerald-800 dark:text-emerald-300 outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LANGKAH 3: LAMPIRAN TAMBAHAN (OPSIONAL + CTRL+V PASTE) -->
+                <div tabindex="0" @paste="handlePastePpd"
+                     class="bg-orange-50 dark:bg-orange-900/20 p-5 rounded-2xl border border-orange-200 dark:border-orange-800 shadow-sm focus:outline-none focus:ring-4 focus:ring-orange-400/50 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
                         <div class="flex items-center gap-2.5">
-                            <i class="fas fa-file-pdf text-2xl text-emerald-600"></i>
-                            <span class="text-xs font-black text-emerald-800 dark:text-emerald-300 uppercase">Scan Form Kunjungan Siap (PDF ✓)</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" @click="previewLocalPdf(form.data_kunjungan.scan_file_b64, 'Scan_Kunjungan.pdf')"
-                                    class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center gap-1">
-                                <i class="fas fa-eye"></i> Lihat
-                            </button>
-                            <button type="button" @click="form.data_kunjungan.scan_file_b64 = ''" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-600 text-xs font-black">Hapus</button>
-                        </div>
-                    </div>
-                    <div v-else class="py-8 text-center text-xs text-slate-400 border-2 border-dashed rounded-2xl">Belum ada scan Form Kunjungan.</div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="field-lbl !mb-0">Catatan Singkat Kunjungan (Opsional)</label>
-                            <button type="button" @click="toggleVoice('kunjungan_note')"
-                                    :class="activeVoiceTarget === 'kunjungan_note' ? 'bg-red-600 text-white animate-pulse' : 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'"
-                                    class="px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1">
-                                <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'kunjungan_note' ? 'Stop' : 'Dikte' }}
-                            </button>
-                        </div>
-                        <textarea rows="2" v-model="form.data_kunjungan.note" placeholder="Cth: Form kunjungan sudah TTD & stempel basah PIC..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea>
-                    </div>
-                </div>
-
-                <!-- Mode Isi Form Digital -->
-                <template v-else>
-                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Bertemu Dengan (Pihak Customer)</h4>
-                        <div v-for="(org, i) in form.data_kunjungan.bertemu_dengan" :key="'bt-'+i" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 dark:bg-dark-900 rounded-xl">
-                            <input type="text" v-model="org.nama" :placeholder="(i+1)+'. Nama'" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                            <input type="text" v-model="org.jabatan" placeholder="Jabatan" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                            <input type="text" v-model="org.hp" placeholder="No. HP" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                        </div>
-                    </div>
-                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Team Kunjungan (Pura Group)</h4>
-                        <div v-for="(tm, i) in form.data_kunjungan.team_kunjungan" :key="'tm-'+i" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 dark:bg-dark-900 rounded-xl">
-                            <input type="text" v-model="tm.nama" :placeholder="(i+1)+'. Nama'" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
-                            <input type="text" v-model="tm.jabatan" placeholder="Jabatan" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
-                            <input type="text" v-model="tm.hp" placeholder="No. HP" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                        </div>
-                    </div>
-                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Payment Statement &amp; TOP</h4>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div><label class="field-lbl">Permohonan TOP (Hari)</label><input type="text" v-model="form.data_kunjungan.permohonan_top_hari" placeholder="Cth: 30" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
-                            <div>
-                                <label class="field-lbl">Setelah Terima</label>
-                                <select v-model="form.data_kunjungan.permohonan_top_dasar" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                                    <option value="Barang / Invoice">Barang / Invoice</option>
-                                    <option value="Barang">Barang (STB)</option>
-                                    <option value="Invoice">Invoice (STI)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="field-lbl">Mekanisme Pembayaran</label>
-                            <div class="flex flex-wrap gap-2">
-                                <label v-for="m in ['Transfer','Cover Giro','Bayar Cash Via Bank']" :key="m" class="flex items-center gap-2 px-3 py-2 rounded-xl border bg-slate-50 dark:bg-dark-900 text-xs font-bold cursor-pointer">
-                                    <input type="checkbox" :value="m" v-model="form.data_kunjungan.mekanisme_pembayaran"> {{ m }}
-                                </label>
-                            </div>
-                        </div>
-                        <div><label class="field-lbl">Jadwal Pick-Up Giro</label><input type="text" v-model="form.data_kunjungan.jadwal_pickup_giro" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
-                        <div><label class="field-lbl">Note</label><textarea rows="3" v-model="form.data_kunjungan.note" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea></div>
-                    </div>
-                </template>
-            </div>
-
-            <!-- TAB 3: FORM REGISTRASI / UPDATE (2 PILIHAN MODE - DEFAULT UPLOAD) -->
-            <div v-show="activeTab === 'registrasi'" class="space-y-5">
-                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
-                    <div>
-                        <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">Pilih Metode Form Registrasi / Update</h4>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Upload foto/scan form kertas yang sudah TTD &amp; stempel basah Customer, atau ketik langsung di form digital.</p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button" @click="form.data_registrasi.mode = 'upload'"
-                                :class="(form.data_registrasi.mode || 'upload') === 'upload' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
-                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
-                            <i class="fas fa-file-upload"></i> Upload Scan / Foto
-                        </button>
-                        <button type="button" @click="form.data_registrasi.mode = 'form'"
-                                :class="form.data_registrasi.mode === 'form' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'"
-                                class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5">
-                            <i class="fas fa-keyboard"></i> Isi Form Digital
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Mode Upload Scan Fisik Form Registrasi -->
-                <div v-if="(form.data_registrasi.mode || 'upload') === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
-                        <div>
-                            <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">Upload Form Registrasi / Update Fisik (TTD &amp; Stempel)</h4>
-                            <p class="text-[11px] text-slate-400">Foto kertas yang sudah TTD &amp; stempel customer (otomatis dikompres ke PDF).</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <label class="px-3.5 py-2.5 bg-purple-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
-                                <i class="fas fa-camera"></i> Kamera
-                                <input type="file" accept="image/*" capture="environment" @change="uploadRegistrasiLokal" class="hidden">
-                            </label>
-                            <label class="px-3.5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
-                                <i class="fas fa-file-pdf"></i> Galeri / PDF
-                                <input type="file" accept="application/pdf,image/*" multiple @change="uploadRegistrasiLokal" class="hidden">
+                            <span class="w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shrink-0 bg-orange-200 text-orange-800 dark:bg-orange-800 dark:text-orange-100">3</span>
+                            <label class="text-xs font-black text-orange-800 dark:text-orange-300 uppercase">
+                                <i class="fas fa-paperclip mr-1"></i> Lampiran Tambahan <span class="font-normal text-[10px] opacity-75">(Opsional)</span>
                             </label>
                         </div>
+                        <span class="bg-orange-200 dark:bg-orange-800 text-orange-900 dark:text-orange-100 px-2 py-0.5 rounded text-[9px] font-black tracking-wider shadow-sm">
+                            KLIK KOTAK &amp; CTRL+V (PASTE)
+                        </span>
                     </div>
 
-                    <div v-if="form.data_registrasi.scan_file_b64" class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2.5">
-                            <i class="fas fa-file-pdf text-2xl text-emerald-600"></i>
-                            <span class="text-xs font-black text-emerald-800 dark:text-emerald-300 uppercase">Scan Form Registrasi Siap (PDF ✓)</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" @click="previewLocalPdf(form.data_registrasi.scan_file_b64, 'Scan_Registrasi.pdf')"
-                                    class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center gap-1">
-                                <i class="fas fa-eye"></i> Lihat
-                            </button>
-                            <button type="button" @click="form.data_registrasi.scan_file_b64 = ''" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-600 text-xs font-black">Hapus</button>
-                        </div>
-                    </div>
-                    <div v-else class="py-8 text-center text-xs text-slate-400 border-2 border-dashed rounded-2xl">Belum ada scan Form Registrasi.</div>
-                </div>
-
-                <!-- Mode Isi Form Digital -->
-                <div v-else class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
-                        <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">1. Informasi Umum &amp; Perusahaan</h4>
-                        <div class="flex gap-3 text-xs font-bold">
-                            <label class="flex items-center gap-1.5"><input type="radio" value="Customer Baru" v-model="form.data_registrasi.jenis_pengajuan"> Customer Baru</label>
-                            <label class="flex items-center gap-1.5"><input type="radio" value="Update data/informasi" v-model="form.data_registrasi.jenis_pengajuan"> Update Data</label>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        <div v-for="rf in regFields" :key="rf.key" :class="rf.wide ? 'sm:col-span-2' : ''">
-                            <label class="field-lbl">{{ rf.label }}</label>
-                            <input type="text" v-model="form.data_registrasi[rf.key]" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                        <div><label class="field-lbl">Catatan</label><textarea rows="2" v-model="form.data_registrasi.catatan" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea></div>
-                        <div><label class="field-lbl">Diajukan Oleh</label><input type="text" v-model="form.data_registrasi.diajukan_oleh" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none"></div>
-                    </div>
-                </div>
-
-                <!-- Lampiran Kelengkapan Data -->
-                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
-                    <label class="field-lbl !mb-0">Lampiran Kelengkapan Data (PDF / JPG / PNG — Auto Kompres)</label>
-                    <p class="text-[11px] text-slate-400">Unggah NPWP, SIUP/NIB, KTP, Akte, dll. Otomatis terjahit saat cetak PDF maupun import ke kantor.</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                        <div v-for="lamp in daftarLampiran" :key="lamp" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-dark-900">
-                            <label class="flex items-center gap-2 text-xs font-medium flex-1 min-w-0 cursor-pointer">
-                                <input type="checkbox" :value="lamp" v-model="form.data_registrasi.lampiran" class="w-4 h-4 shrink-0">
-                                <span class="break-words">{{ lamp }}</span>
-                            </label>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <template v-if="form.data_registrasi.lampiran_files_b64[lamp]">
-                                    <button type="button" @click="previewLocalPdf(form.data_registrasi.lampiran_files_b64[lamp], lamp + '.pdf')"
-                                            class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold flex items-center gap-1">
-                                        <i class="fas fa-eye"></i> Lihat
-                                    </button>
-                                    <button type="button" @click="delete form.data_registrasi.lampiran_files_b64[lamp]" class="px-2 py-1 rounded bg-red-100 text-red-600 text-[10px] font-black">✕</button>
-                                </template>
-                                <label v-else class="px-2.5 py-1.5 rounded-lg bg-purple-100 text-purple-700 text-[10px] font-black cursor-pointer">
-                                    <i class="fas fa-upload mr-1"></i> Upload
-                                    <input type="file" accept="application/pdf,image/*" multiple @change="uploadLampiranLokal($event, lamp)" class="hidden">
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 4: FOTO DOKUMENTASI -->
-            <div v-show="activeTab === 'dokumentasi'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
-                    <div>
-                        <h4 class="text-xs font-black text-amber-600 uppercase tracking-widest">Dokumentasi Foto Customer</h4>
-                        <p class="text-[11px] text-slate-400">Otomatis dikompres (hemat memori &amp; ringan dikirim WA).</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <label class="px-3.5 py-2.5 bg-amber-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                    <div class="flex flex-wrap gap-2">
+                        <label class="px-3.5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95 transition">
                             <i class="fas fa-camera"></i> Kamera
-                            <input type="file" accept="image/*" capture="environment" @change="uploadFotoLokal" class="hidden">
+                            <input type="file" accept="image/*" capture="environment" @change="uploadPpdLampiran" class="hidden">
                         </label>
-                        <label class="px-3.5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
-                            <i class="fas fa-images"></i> Galeri
-                            <input type="file" accept="image/*" multiple @change="uploadFotoLokal" class="hidden">
+                        <label class="px-3.5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+                            <i class="fas fa-file-pdf"></i> Pilih File / Galeri / PDF
+                            <input type="file" accept="application/pdf,image/*" multiple @change="uploadPpdLampiran" class="hidden">
                         </label>
                     </div>
-                </div>
-                <div v-if="form.foto_dokumentasi_b64.length === 0" class="py-10 text-center text-xs text-slate-400 border-2 border-dashed rounded-2xl">Belum ada foto dokumentasi.</div>
-                <div v-else class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div v-for="(img, idx) in form.foto_dokumentasi_b64" :key="idx" class="relative rounded-xl overflow-hidden border aspect-[4/3]">
-                        <img :src="img" class="w-full h-full object-cover">
-                        <span class="absolute left-2 top-2 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-black">Hal {{ Math.floor(idx/4)+1 }} • #{{ idx+1 }}</span>
-                        <button type="button" @click="form.foto_dokumentasi_b64.splice(idx, 1)" class="absolute right-2 top-2 w-7 h-7 rounded-full bg-red-600 text-white text-xs font-black">✕</button>
+
+                    <div v-if="ppdForm.lampiranB64" class="mt-3 p-3 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 rounded-xl flex flex-wrap justify-between items-center gap-2.5">
+                        <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 truncate flex-1">
+                            <i class="fas fa-check-circle text-emerald-500 mr-1.5"></i>{{ ppdForm.lampiranNama || 'Lampiran_PPD.pdf' }}
+                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" @click.stop="previewLocalPdf(ppdForm.lampiranB64, 'Lampiran_PPD.pdf')"
+                                    class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 px-3 rounded-lg shadow-sm flex items-center gap-1">
+                                <i class="fas fa-eye"></i> Lihat
+                            </button>
+                            <button type="button" @click.stop="ppdForm.lampiranB64 = ''; ppdForm.lampiranNama = ''"
+                                    class="bg-red-100 hover:bg-red-200 text-red-600 text-xs font-bold py-1.5 px-3 rounded-lg">
+                                <i class="fas fa-trash-alt"></i> Hapus
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- NAVIGASI CEPAT ANTAR-TAB -->
-            <div class="flex items-center justify-between gap-2">
-                <button type="button" v-if="activeTab !== 'report'" @click="goPrevTab"
-                        class="px-4 py-2.5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shadow-sm active:scale-95 transition flex items-center gap-1.5">
-                    <i class="fas fa-arrow-left"></i> Tab Sebelumnya
-                </button>
-                <div v-else></div>
-                <button type="button" v-if="activeTab !== 'dokumentasi'" @click="goNextTab"
-                        class="px-4 py-2.5 rounded-xl bg-theme-btn text-xs font-black shadow-sm active:scale-95 transition flex items-center gap-1.5">
-                    Lanjut Tab Berikutnya <i class="fas fa-arrow-right"></i>
-                </button>
-            </div>
+                <!-- CENTANG SEKALIAN AJUKAN KASBON (BSKK) -->
+                <label :class="ppdForm.autoBuatKasbon ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-400 dark:border-blue-600 ring-2 ring-blue-500/20' : 'bg-white dark:bg-dark-800 border-slate-200 dark:border-slate-700 hover:border-blue-300'"
+                       class="flex items-start sm:items-center justify-between gap-3 p-4 rounded-2xl border-2 cursor-pointer select-none transition-all shadow-sm">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <input type="checkbox" v-model="ppdForm.autoBuatKasbon" class="w-5 h-5 mt-0.5 sm:mt-0 text-blue-600 rounded-md cursor-pointer shrink-0">
+                        <div>
+                            <p class="text-xs sm:text-sm font-black text-slate-800 dark:text-white flex items-center gap-1.5 flex-wrap">
+                                <span>Sekalian Ajukan Kasbon (BSKK)</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                                    Rp {{ ppdForm.biayaFormatted || '0' }}
+                                </span>
+                            </p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                                Centang jika butuh kasbon dinas. Data Kasbon otomatis dibuat mengikuti tanggal &amp; perkiraan biaya PPD ini tanpa perlu pindah menu.
+                            </p>
+                            <p v-if="ppdForm.autoBuatKasbon && parseNum(ppdForm.biaya) <= 0" class="text-[11px] font-bold text-rose-600 dark:text-rose-400 mt-1">
+                                ⚠️ Isi dulu kolom Perkiraan Biaya di Langkah 2 sebelum menyimpan.
+                            </p>
+                        </div>
+                    </div>
+                    <i class="fas fa-wallet text-xl shrink-0 hidden sm:block" :class="ppdForm.autoBuatKasbon ? 'text-blue-600 dark:text-blue-400' : 'text-slate-300 dark:text-slate-600'"></i>
+                </label>
 
-            <!-- TOMBOL AKSI: DIPISAH JELAS (PDF vs DATA KANTOR) -->
-            <div class="space-y-4 pt-1">
-
-                <!-- 1. Kelompok Download / Share PDF -->
+                <!-- TOMBOL AKSI PPD -->
                 <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
-                    <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                        <i class="fas fa-file-pdf text-rose-500"></i>
-                        <span>Download / Bagikan Dokumen PDF (Laporan Siap Baca)</span>
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <button type="button" @click="cetakPdfLapangan(null, activeTab)"
-                                class="py-3 px-4 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2">
-                            <i class="fas fa-download"></i>
-                            <span>Download PDF Tab ini ({{ activeTab === 'report' ? 'Survey Report' : (activeTab === 'kunjungan' ? 'Kunjungan' : (activeTab === 'registrasi' ? 'Registrasi' : 'Foto')) }})</span>
-                        </button>
-                        <button type="button" @click="cetakPdfLapangan(null, 'all')"
-                                class="py-3 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm active:scale-95 transition flex items-center justify-center gap-2">
-                            <i class="fas fa-file-pdf"></i>
-                            <span>Download PDF Lengkap (Semua Form + Foto)</span>
-                        </button>
+                    <button v-if="ppdForm.jadwal.length > 0" type="button" @click="cetakPdfPpd(null)"
+                            class="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm active:scale-95 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-file-pdf"></i> Download / Bagikan PDF PPD
+                    </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" @click="showPpdForm = false" class="py-3 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs sm:text-sm">Batal</button>
+                        <button type="button" @click="savePpdDraft" class="py-3 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"><i class="fas fa-save"></i> Simpan Draft di HP</button>
+                        <button type="button" @click="saveAndExportPpd" class="py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5"><i class="fas fa-paper-plane"></i> Simpan &amp; Export (.JSON)</button>
                     </div>
                 </div>
+            </template>
 
-                <!-- 2. Kelompok Simpan Draft & Kirim ke Database Kantor -->
-                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-theme-accent space-y-2.5">
-                    <p class="text-[11px] font-black uppercase tracking-wider text-theme flex items-center gap-1.5">
-                        <i class="fas fa-database"></i>
-                        <span>Simpan Draft &amp; Kirim Data ke Server Kantor</span>
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <button type="button" @click="closeFormCancel"
-                                class="py-3.5 px-4 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition">
-                            Batal
-                        </button>
-                        <button type="button" @click="saveDraft"
-                                class="py-3.5 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2">
-                            <i class="fas fa-save"></i>
-                            <span>Simpan Draft di HP</span>
-                        </button>
-                        <button type="button" @click="saveAndExportKantor"
-                                class="py-3.5 px-4 bg-theme-btn rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
-                            <i class="fas fa-paper-plane"></i>
-                            <span>Simpan &amp; Export ke Kantor (.JSON)</span>
-                        </button>
+            <!-- MODAL TAMBAH / EDIT JADWAL PPD (FULL SCREEN HP, POPUP PC — SAMA DENGAN KANTOR) -->
+            <div v-if="showJadwalModal" class="fixed inset-0 z-[999] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center sm:p-4" @click.self="cancelJadwalModal">
+                <div class="flex flex-col w-full h-full sm:h-auto sm:max-h-[90vh] sm:rounded-2xl sm:max-w-2xl bg-slate-50 dark:bg-dark-900 text-slate-800 dark:text-slate-100 shadow-2xl border-0 sm:border sm:border-slate-200 dark:sm:border-slate-700 overflow-hidden">
+                    <!-- Header Modal -->
+                    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-white dark:bg-dark-800 shrink-0">
+                        <h3 class="font-black text-base sm:text-lg flex items-center gap-2">
+                            📅 {{ isEditJadwal ? 'Edit Jadwal' : 'Tambah Jadwal' }}
+                        </h3>
+                        <button type="button" @click="cancelJadwalModal" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 hover:text-red-500 flex items-center justify-center font-bold">✕</button>
+                    </div>
+
+                    <!-- Body Form -->
+                    <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-xl border border-blue-100 dark:border-blue-800 flex gap-2 items-start">
+                            <span class="text-lg">ℹ️</span>
+                            <p class="text-xs text-blue-700 dark:text-blue-300 font-medium leading-relaxed mt-0.5">
+                                Isi detail rencana perjalanan dinas (PPD) Anda untuk dicatat dalam lampiran. Tanggal &amp; kota tujuan utama otomatis mengikuti jadwal ini.
+                            </p>
+                        </div>
+
+                        <div class="bg-white dark:bg-dark-800 p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+                            <div class="border-b border-slate-100 dark:border-slate-700 pb-2">
+                                <h4 class="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest">Informasi Dasar Kunjungan</h4>
+                            </div>
+
+                            <!-- Tanggal & Kota -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="field-lbl">Tanggal <span class="text-red-500">*</span></label>
+                                    <input type="date" v-model="tempJadwal.tgl"
+                                           :class="infoLiburJadwal.isLibur ? 'bg-red-50 dark:bg-red-900/20 border-red-400 text-red-600' : 'bg-slate-50 dark:bg-slate-700 border-slate-300 dark:border-slate-600'"
+                                           class="w-full border rounded-xl outline-none">
+                                    <p v-if="infoLiburJadwal.isLibur" class="text-[10px] font-black text-red-500 mt-1.5 uppercase italic tracking-wider">
+                                        🔴 LIBUR: {{ infoLiburJadwal.namaLibur }}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label class="field-lbl !mb-0">Kota Tujuan <span class="text-red-500">*</span></label>
+                                        <button type="button" @click="toggleVoice('jadwal_kota')"
+                                                :class="activeVoiceTarget === 'jadwal_kota' ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'"
+                                                class="text-[10px] px-2 py-0.5 rounded-lg font-bold flex items-center gap-1">
+                                            <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'jadwal_kota' ? 'Stop' : 'Suara' }}
+                                        </button>
+                                    </div>
+                                    <div class="flex gap-1.5">
+                                        <input type="text" v-model="tempJadwal.kotaSearch" @keydown.enter.prevent="addKotaChipJadwal()"
+                                               placeholder="CTH: SEMARANG"
+                                               class="flex-1 bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
+                                        <button type="button" @click="addKotaChipJadwal()" class="px-3 bg-emerald-600 text-white rounded-xl text-xs font-black shrink-0" title="Tambah Kota">+</button>
+                                    </div>
+                                    <div v-if="tempJadwal.kotaItems.length > 0" class="flex flex-wrap gap-1.5 mt-2">
+                                        <span v-for="(kt, kIdx) in tempJadwal.kotaItems" :key="kIdx"
+                                              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold uppercase">
+                                            <span>{{ kt }}</span>
+                                            <button type="button" @click="removeKotaChipJadwal(kIdx)" class="text-emerald-700 hover:text-red-600 font-black ml-0.5">✕</button>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Instansi / Perusahaan (Multi-Chip) -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <label class="field-lbl !mb-0">Instansi / Perusahaan <span class="text-red-500">*</span></label>
+                                    <button type="button" @click="toggleVoice('jadwal_instansi')"
+                                            :class="activeVoiceTarget === 'jadwal_instansi' ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'"
+                                            class="text-[10px] px-2 py-0.5 rounded-lg font-bold flex items-center gap-1">
+                                        <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'jadwal_instansi' ? 'Stop' : 'Suara' }}
+                                    </button>
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <input id="inputCustomerJadwalWeb" type="text" v-model="tempJadwal.perusahaanSearch" @keydown.enter.prevent="addCustomerChipJadwal()"
+                                           placeholder="Ketik nama instansi lalu tekan + / Enter..."
+                                           class="flex-1 bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
+                                    <button type="button" @click="addCustomerChipJadwal()" class="px-3.5 bg-emerald-600 text-white rounded-xl text-xs font-black shrink-0" title="Tambah Instansi">+</button>
+                                </div>
+                                <div v-if="tempJadwal.perusahaanItems.length > 0" class="flex flex-wrap gap-1.5 mt-2">
+                                    <span v-for="(chip, cIdx) in tempJadwal.perusahaanItems" :key="cIdx"
+                                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-700 text-[11px] font-bold uppercase max-w-full">
+                                        <span class="break-words">{{ chip }}</span>
+                                        <button type="button" @click="removeCustomerChipJadwal(cIdx)" class="text-emerald-700 hover:text-red-600 font-black">✕</button>
+                                    </span>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-1">Bisa tambah lebih dari 1 instansi untuk jadwal ini (tekan <b>+</b> atau <b>Enter</b>).</p>
+                            </div>
+
+                            <!-- Keperluan Kunjungan -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <label class="field-lbl !mb-0">Keperluan Kunjungan</label>
+                                    <button type="button" @click="toggleVoice('jadwal_keperluan')"
+                                            :class="activeVoiceTarget === 'jadwal_keperluan' ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'"
+                                            class="text-[10px] px-2 py-0.5 rounded-lg font-bold flex items-center gap-1">
+                                        <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'jadwal_keperluan' ? 'Stop' : 'Voice to Text' }}
+                                    </button>
+                                </div>
+                                <textarea rows="3" v-model="tempJadwal.keperluan" placeholder="CTH: MEETING, FOLLOW UP PO, PENAGIHAN..."
+                                          class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none resize-none"></textarea>
+                                <div v-if="ppdKeperluanHistory.length > 0" class="flex flex-wrap gap-1.5 mt-1.5">
+                                    <button v-for="(hKep, hIdx) in ppdKeperluanHistory" :key="hIdx" type="button" @click="tempJadwal.keperluan = hKep"
+                                            class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold hover:bg-emerald-100 hover:text-emerald-700 transition">
+                                        {{ hKep }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Perkiraan Omzet -->
+                            <div>
+                                <label class="field-lbl">Perkiraan Omzet (Opsional)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-3 text-xs text-slate-400 font-bold">Rp</span>
+                                    <input type="text" inputmode="numeric" v-model="tempJadwal.omzet" @input="formatOmzetJadwal" placeholder="0"
+                                           class="w-full !pl-10 bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl font-bold text-emerald-600 dark:text-emerald-400 text-right outline-none">
+                                </div>
+                            </div>
+
+                            <!-- 3 Tombol Aksi Modal Jadwal -->
+                            <div class="pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row gap-2.5">
+                                <button type="button" @click="cancelJadwalModal" class="w-full sm:w-auto px-5 py-3 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs sm:text-sm order-3 sm:order-1">
+                                    Batal
+                                </button>
+                                <button type="button" @click="saveJadwalModal(true)" class="w-full sm:flex-1 py-3 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800 font-bold rounded-xl text-xs transition active:scale-95 order-2 flex flex-col items-center justify-center leading-tight">
+                                    <span><i class="fas fa-plus"></i> Customer</span>
+                                    <span class="text-[9px] font-medium opacity-80 mt-0.5">(jika tgl. sama)</span>
+                                </button>
+                                <button type="button" @click="saveJadwalModal(false)" class="w-full sm:flex-[1.5] py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-sm shadow-lg active:scale-95 transition order-1 sm:order-3">
+                                    Simpan &amp; Tutup
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-
             </div>
         </template>
+
+        <!-- ========================================================= -->
+        <!-- MODUL 2: KASBON (BSKK - BON SEMENTARA KAS KECIL)          -->
+        <!-- ========================================================= -->
+        <template v-else-if="activeModule === 'bskk'">
+            <template v-if="!showBskkForm">
+
+                <!-- BANNER TARIK KASBON DARI DATA PPD -->
+                <div class="relative overflow-hidden bg-gradient-to-r from-cyan-600 to-blue-600 text-white p-4 sm:p-5 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <i class="fas fa-wallet pointer-events-none absolute -right-4 -bottom-5 text-7xl text-white/10"></i>
+                    <div class="relative z-10 min-w-0">
+                        <h2 class="text-sm sm:text-base font-black tracking-tight flex items-center gap-2">
+                            <i class="fas fa-file-import text-cyan-200"></i>
+                            <span>Tarik Kasbon dari Data PPD</span>
+                        </h2>
+                        <p class="text-[11px] sm:text-xs text-cyan-100/90 mt-1 leading-relaxed">
+                            Tarik otomatis draft <b>PPD</b> yang memiliki <b>Perkiraan Biaya &gt; Rp 0</b> dan belum dibuatkan Kasbon.
+                        </p>
+                    </div>
+                    <button type="button" @click="openPullKasbonModal"
+                            class="relative z-10 w-full sm:w-auto px-4 py-2.5 bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white border border-white/40 rounded-xl font-bold text-xs shadow-sm transition active:scale-95 flex items-center justify-center gap-2 shrink-0 whitespace-nowrap">
+                        <i class="fas fa-cloud-download-alt text-sm"></i>
+                        <span>Tarik dari PPD</span>
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-dark-800 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 flex items-center justify-center text-sm"><i class="fas fa-wallet"></i></span>
+                                <span>Kasbon / Bon Sementara (BSKK)</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ajukan Kasbon operasional dari HP, langsung cetak PDF atau kirim file <b>.JSON</b> ke kantor.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+                            <label class="w-full sm:w-auto px-4 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-100 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
+                                <i class="fas fa-file-import text-blue-600 dark:text-blue-400"></i> Import .JSON
+                                <input type="file" accept=".json,application/json" multiple @change="importPaketHp" class="hidden">
+                            </label>
+                            <button type="button" @click="openNewBskk" class="w-full sm:w-auto px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fas fa-plus-circle text-base"></i> Buat Kasbon Baru
+                            </button>
+                        </div>
+                    </div>
+                    <div v-if="bskkDrafts.length > 0" class="pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-slate-500">Total: <b class="text-blue-600">{{ bskkDrafts.length }}</b> Draft Kasbon</span>
+                        <div class="relative flex-1 sm:max-w-xs">
+                            <i class="fas fa-search absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                            <input type="text" v-model="searchDraft" placeholder="Cari keterangan / tanggal..." class="w-full !pl-9 bg-slate-50 dark:bg-dark-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="bskkDrafts.length === 0" class="py-14 bg-white dark:bg-dark-800 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center text-2xl"><i class="fas fa-wallet"></i></div>
+                    <p class="text-sm font-black text-slate-600 dark:text-slate-300">Belum ada draft Kasbon di perangkat ini</p>
+                    <p class="text-xs text-slate-400">Klik <b>Buat Kasbon Baru</b> atau aktifkan centang otomatis saat membuat PPD.</p>
+                </div>
+
+                <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div v-for="item in filteredBskkDrafts" :key="item.localId"
+                         class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 relative overflow-hidden flex flex-col justify-between">
+                        <div class="absolute left-0 top-0 bottom-0 w-1.5" :class="item.exportedAt ? 'bg-blue-600' : 'bg-amber-500'"></div>
+                        <div class="pl-3 space-y-1.5">
+                            <h3 class="font-black text-sm text-slate-800 dark:text-white uppercase leading-snug break-words">{{ item.ket || 'KASBON OPERASIONAL' }}</h3>
+                            <div>
+                                <span v-if="item.exportedAt" class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300"><i class="fas fa-check-circle"></i> Sudah Export ({{ formatShortTime(item.exportedAt) }})</span>
+                                <span v-else class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300"><i class="fas fa-clock"></i> Belum Export ke Kantor</span>
+                            </div>
+                            <p class="text-base font-black text-blue-700 dark:text-blue-300">{{ formatRp(item.jumlah) }}</p>
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400"><i class="far fa-calendar-alt text-blue-500 mr-1"></i> Trans: {{ item.tglTrans }} • Peny: {{ item.tglPeny }}</p>
+                        </div>
+                        <div class="pl-3 space-y-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
+                            <div class="flex gap-1.5">
+                                <button type="button" @click="editBskkDraft(item)" class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-blue-300 rounded-xl text-[11px] font-bold active:scale-95 transition flex items-center justify-center gap-1"><i class="fas fa-edit"></i> Edit</button>
+                                <button type="button" @click="cetakPdfBskk(item)" class="flex-[1.4] py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition flex items-center justify-center gap-1"><i class="fas fa-file-pdf"></i> PDF BSKK</button>
+                                <button type="button" @click="deleteDraft(item.localId)" class="w-9 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 rounded-xl text-xs font-bold active:scale-95 transition flex items-center justify-center shrink-0"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                            <button type="button" @click="exportBskkPaket(item)" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5">
+                                <i class="fas fa-paper-plane"></i> {{ item.exportedAt ? 'Kirim Ulang ke Kantor (.JSON)' : 'Kirim Data ke Kantor (.JSON)' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- FORM INPUT KASBON (SAMA DENGAN MENU-KASBON.PHP) -->
+            <template v-else>
+                <div class="bg-white dark:bg-dark-800 px-4 py-3.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button type="button" @click="showBskkForm = false" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <h3 class="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 uppercase truncate">
+                            {{ bskkForm.localId ? 'Edit Pengajuan BSKK' : 'Form Pengisian BSKK' }}
+                        </h3>
+                    </div>
+                    <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">BSKK</span>
+                </div>
+
+                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                    <!-- Banner Aturan Baru Kasbon -->
+                    <div v-if="!bskkForm.localId" class="bg-amber-50 dark:bg-amber-900/30 border-l-4 border-amber-500 p-3 sm:p-4 rounded-r-xl flex items-start gap-3">
+                        <i class="fas fa-exclamation-triangle text-amber-500 text-lg mt-0.5 shrink-0"></i>
+                        <div>
+                            <h4 class="text-[11px] sm:text-xs font-black text-amber-800 dark:text-amber-400 uppercase tracking-wider mb-0.5">Pengingat Kasbon</h4>
+                            <p class="text-[10.5px] sm:text-xs text-amber-700 dark:text-amber-300 font-medium leading-relaxed">
+                                Pastikan Anda <b>SUDAH MEMBUAT FORM PPD</b> di menu PPD terlebih dahulu (atau gunakan tombol <b>Tarik dari PPD</b> / centang otomatis di form PPD).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Nama & Bagian -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="field-lbl">Nama Pemohon</label>
+                            <input type="text" v-model="bskkForm.nama" placeholder="NAMA PEMOHON" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
+                        </div>
+                        <div>
+                            <label class="field-lbl">Bagian / Divisi</label>
+                            <input type="text" v-model="bskkForm.bagian" placeholder="DIVISI" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
+                        </div>
+                    </div>
+
+                    <!-- 3 Tanggal + Deteksi Libur -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="field-lbl">Tgl Pengajuan (PDF)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-3.5 text-emerald-500"><i class="fas fa-calendar-check text-sm"></i></span>
+                                <input type="date" v-model="bskkForm.tglDokumen"
+                                       class="w-full !pl-10 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl font-bold text-emerald-800 dark:text-emerald-300 outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="field-lbl">Tgl Rencana Transaksi <span class="text-red-500">*</span></label>
+                            <input type="date" v-model="bskkForm.tglTrans"
+                                   :class="infoLiburTrans.isLibur ? 'text-red-600 border-red-400 bg-red-50 dark:bg-red-900/20' : 'bg-slate-50 dark:bg-slate-700 border-slate-300 dark:border-slate-600'"
+                                   class="w-full border rounded-xl outline-none">
+                            <small v-if="infoLiburTrans.isLibur" class="text-[10px] text-red-500 font-black mt-1 block tracking-wide">
+                                🔴 LIBUR: {{ infoLiburTrans.namaLibur }}
+                            </small>
+                        </div>
+                        <div>
+                            <label class="field-lbl">Tgl Penyelesaian <span class="text-red-500">*</span></label>
+                            <input type="date" v-model="bskkForm.tglPeny"
+                                   :class="infoLiburPeny.isLibur ? 'text-red-600 border-red-400 bg-red-50 dark:bg-red-900/20' : 'bg-slate-50 dark:bg-slate-700 border-slate-300 dark:border-slate-600'"
+                                   class="w-full border rounded-xl outline-none">
+                            <small v-if="infoLiburPeny.isLibur" class="text-[10px] text-red-500 font-black mt-1 block tracking-wide">
+                                🔴 LIBUR: {{ infoLiburPeny.namaLibur }}
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Keterangan + Voice to Text + Riwayat Cepat -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="field-lbl !mb-0">Keterangan / Keperluan <span class="text-red-500">*</span></label>
+                            <button type="button" @click="toggleVoice('bskk_ket')"
+                                    :class="activeVoiceTarget === 'bskk_ket' ? 'bg-red-600 text-white animate-pulse' : 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800'"
+                                    class="px-2.5 py-1 rounded-md text-[10px] font-bold flex items-center gap-1">
+                                <i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'bskk_ket' ? 'Merekam...' : 'Voice to Text' }}
+                            </button>
+                        </div>
+                        <textarea rows="3" v-model="bskkForm.ket" placeholder="Cth: BON OPERASIONAL (DINAS SEMARANG)"
+                                  class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none resize-none"></textarea>
+                        <div v-if="bskkKetHistory.length > 0" class="flex flex-wrap gap-1.5 mt-1.5">
+                            <button v-for="(hKet, kIdx) in bskkKetHistory" :key="kIdx" type="button" @click="bskkForm.ket = hKet"
+                                    class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold hover:bg-blue-100 hover:text-blue-700 transition">
+                                {{ hKet }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Jumlah Uang + Terbilang -->
+                    <div>
+                        <label class="field-lbl">Jumlah Uang (Rp) <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-3 text-emerald-500 font-bold text-base">Rp</span>
+                            <input type="text" inputmode="numeric" v-model="bskkForm.jumlahFormatted" @input="onBskkJumlahInput" placeholder="Cth: 500.000"
+                                   class="w-full !pl-11 bg-white dark:bg-dark-900 border-2 border-emerald-200 dark:border-emerald-800 rounded-xl text-lg font-black text-emerald-600 dark:text-emerald-400 outline-none">
+                        </div>
+                        <p v-if="bskkForm.jumlah > 0" class="text-[11px] font-bold italic text-blue-600 dark:text-blue-300 mt-1.5">
+                            Terbilang: {{ terbilang(bskkForm.jumlah) }} Rupiah
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Kasbon -->
+                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+                    <button type="button" @click="cetakPdfBskk(null)"
+                            class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm active:scale-95 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-file-pdf"></i> CETAK / DOWNLOAD PDF BSKK
+                    </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" @click="showBskkForm = false" class="py-3 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs sm:text-sm">Batal</button>
+                        <button type="button" @click="saveBskkDraft" class="py-3 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"><i class="fas fa-save"></i> Simpan Draft</button>
+                        <button type="button" @click="saveAndExportBskk" class="py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5"><i class="fas fa-paper-plane"></i> Simpan &amp; Export (.JSON)</button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- MODAL TARIK KASBON DARI PPD -->
+            <div v-if="showPullKasbonModal" class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/60 backdrop-blur-sm" @click.self="showPullKasbonModal = false">
+                <div class="bg-white dark:bg-dark-800 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 border-t sm:border border-slate-200 dark:border-slate-700 flex flex-col max-h-[85vh]">
+                    <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-3 shrink-0">
+                        <h3 class="text-sm sm:text-base font-black text-slate-800 dark:text-white uppercase flex items-center gap-2">
+                            <i class="fas fa-wallet text-blue-600"></i> Tarik Kasbon dari PPD
+                        </h3>
+                        <button type="button" @click="showPullKasbonModal = false" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 hover:text-rose-500 font-bold">✕</button>
+                    </div>
+
+                    <div v-if="ppdCandidatesForKasbon.length === 0" class="py-10 text-center space-y-2">
+                        <i class="fas fa-check-circle text-3xl text-emerald-500"></i>
+                        <p class="text-sm font-black">Semua PPD Sudah Punya Kasbon!</p>
+                        <p class="text-xs text-slate-400">Tidak ada draft PPD dengan Perkiraan Biaya &gt; Rp 0 yang belum dibuatkan Kasbon.</p>
+                    </div>
+
+                    <template v-else>
+                        <div class="flex items-center justify-between py-2.5 border-b border-slate-100 dark:border-slate-700 shrink-0">
+                            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                <input type="checkbox" @change="toggleSelectAllPullKasbon"
+                                       :checked="selectedPpdForKasbon.length === ppdCandidatesForKasbon.length && ppdCandidatesForKasbon.length > 0"
+                                       class="w-4 h-4 rounded text-blue-600">
+                                <span>Pilih Semua ({{ ppdCandidatesForKasbon.length }} PPD)</span>
+                            </label>
+                            <span class="text-[11px] font-black text-blue-600">{{ selectedPpdForKasbon.length }} dipilih</span>
+                        </div>
+
+                        <div class="flex-1 overflow-y-auto py-3 space-y-2.5">
+                            <label v-for="p in ppdCandidatesForKasbon" :key="p.localId"
+                                   :class="selectedPpdForKasbon.includes(p.localId) ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30 ring-1 ring-blue-400' : 'border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-dark-900'"
+                                   class="flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition">
+                                <input type="checkbox" :value="p.localId" v-model="selectedPpdForKasbon" class="w-4 h-4 mt-1 rounded text-blue-600 shrink-0">
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <span class="text-xs font-black uppercase truncate">{{ p.tujuan || '-' }}</span>
+                                        <span class="text-xs font-black text-emerald-600 shrink-0">{{ formatRp(p.biaya) }}</span>
+                                    </div>
+                                    <p class="text-[10.5px] font-bold text-blue-600 mt-0.5">
+                                        {{ p.tglMulai === p.tglSelesai ? formatDateID(p.tglMulai) : formatDateID(p.tglMulai) + ' s/d ' + formatDateID(p.tglSelesai) }}
+                                    </p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="flex gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-700 shrink-0">
+                            <button type="button" @click="showPullKasbonModal = false" class="flex-1 py-3 bg-slate-100 dark:bg-slate-700 rounded-xl font-bold text-xs">Batal</button>
+                            <button type="button" @click="executePullKasbonFromPpd" :disabled="selectedPpdForKasbon.length === 0"
+                                    class="flex-[2] py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl font-black text-xs shadow-md">
+                                Tarik {{ selectedPpdForKasbon.length || '' }} Kasbon Sekarang
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- ========================================================= -->
+        <!-- MODUL 3: SURVEY REPORT (TERSEMBUNYI JIKA DIVISI = SALES)  -->
+        <!-- ========================================================= -->
+        <template v-else-if="activeModule === 'survey' && canAccessSurvey">
+            <template v-if="!showForm">
+                <div v-if="hasAutosave" class="bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-2.5">
+                        <i class="fas fa-history text-amber-600 dark:text-amber-400 text-lg mt-0.5 shrink-0"></i>
+                        <div>
+                            <p class="text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200">Ada ketikan Survey terakhir yang belum selesai disimpan</p>
+                            <p class="text-[11px] text-amber-800/80 dark:text-amber-300/80 mt-0.5">Customer: <b>{{ autosavePreview || '(Belum diberi nama)' }}</b>.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button type="button" @click="restoreAutosave" class="flex-1 sm:flex-none px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black">Lanjutkan</button>
+                        <button type="button" @click="discardAutosave" class="px-3 py-2 bg-white dark:bg-dark-800 text-amber-700 border border-amber-300 rounded-xl text-xs font-bold">Buang</button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-dark-800 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl badge-theme-soft flex items-center justify-center text-sm"><i class="fas fa-clipboard-list"></i></span>
+                                <span>Survey &amp; Registrasi Customer</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Kelola Survey Report, Kunjungan, Registrasi/Update &amp; Foto Dokumentasi secara offline.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+                            <label class="w-full sm:w-auto px-4 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-100 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
+                                <i class="fas fa-file-import text-theme"></i> Import .JSON
+                                <input type="file" accept=".json,application/json" multiple @change="importPaketHp" class="hidden">
+                            </label>
+                            <button type="button" @click="openNewForm" class="w-full sm:w-auto px-5 py-3 bg-theme-btn rounded-xl font-black text-xs sm:text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fas fa-plus-circle text-base"></i> Buat Survey Baru
+                            </button>
+                        </div>
+                    </div>
+                    <div v-if="surveyDrafts.length > 0" class="pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-900 border border-slate-200/70 dark:border-slate-700 text-center"><p class="text-[10px] font-bold text-slate-400 uppercase">Total</p><p class="text-sm font-black">{{ draftStats.total }}</p></div>
+                            <div class="px-3 py-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 text-center"><p class="text-[10px] font-bold text-amber-600 uppercase">Belum Kirim</p><p class="text-sm font-black text-amber-700 dark:text-amber-300">{{ draftStats.pending }}</p></div>
+                            <div class="px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 text-center"><p class="text-[10px] font-bold text-emerald-600 uppercase">Terkirim</p><p class="text-sm font-black text-emerald-700 dark:text-emerald-300">{{ draftStats.exported }}</p></div>
+                        </div>
+                        <div class="relative flex-1 md:max-w-sm">
+                            <i class="fas fa-search absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                            <input type="text" v-model="searchDraft" placeholder="Cari nama customer / alamat..." class="w-full !pl-9 bg-slate-50 dark:bg-dark-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="surveyDrafts.length === 0" class="py-14 bg-white dark:bg-dark-800 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2">
+                    <div class="w-14 h-14 mx-auto rounded-2xl badge-theme-soft flex items-center justify-center text-2xl"><i class="fas fa-clipboard-list"></i></div>
+                    <p class="text-sm font-black text-slate-600 dark:text-slate-300">Belum ada draft survey di perangkat ini</p>
+                    <p class="text-xs text-slate-400">Klik <b>Buat Survey Baru</b> untuk mulai mengisi data customer.</p>
+                </div>
+
+                <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div v-for="item in filteredSurveyDrafts" :key="item.localId"
+                         class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm hover:shadow-md border border-slate-200 dark:border-slate-700 relative overflow-hidden flex flex-col justify-between transition">
+                        <div class="absolute left-0 top-0 bottom-0 w-1.5" :class="item.exportedAt ? 'bg-emerald-500' : 'bg-amber-500'"></div>
+                        <div class="pl-3 space-y-1.5">
+                            <h3 class="font-black text-sm text-slate-800 dark:text-white uppercase break-words leading-snug">{{ item.nama_customer }}</h3>
+                            <div>
+                                <span v-if="item.exportedAt" class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300"><i class="fas fa-check-circle"></i> Sudah Export ({{ formatShortTime(item.exportedAt) }})</span>
+                                <span v-else class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300"><i class="fas fa-clock"></i> Belum Export ke Kantor</span>
+                            </div>
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400"><i class="far fa-calendar-alt text-theme mr-1"></i> {{ item.tanggal_visit }}<span v-if="item.surveyor_name"> • {{ item.surveyor_name }}</span></p>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 uppercase"><i class="fas fa-map-marker-alt text-theme mr-1"></i> {{ item.alamat_visit || '-' }}</p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">📷 {{ (item.foto_dokumentasi_b64 || []).length }} Foto</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">📎 {{ Object.keys(item.data_registrasi?.lampiran_files_b64 || {}).length }} Lampiran</span>
+                                <span v-if="item.data_kunjungan?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">📄 Kunj ✓</span>
+                                <span v-if="item.data_registrasi?.scan_file_b64" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-fuchsia-50 dark:bg-fuchsia-900/40 text-fuchsia-700 dark:text-fuchsia-300">📄 Reg ✓</span>
+                            </div>
+                        </div>
+                        <div class="pl-3 space-y-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
+                            <div class="flex gap-1.5">
+                                <button type="button" @click="editDraft(item)" class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-blue-300 rounded-xl text-[11px] font-bold active:scale-95 transition flex items-center justify-center gap-1"><i class="fas fa-edit"></i> Edit</button>
+                                <button type="button" @click="cetakPdfSurvey(item, 'all')" class="flex-[1.5] py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-black active:scale-95 transition flex items-center justify-center gap-1"><i class="fas fa-file-pdf"></i> PDF All</button>
+                                <button type="button" @click="deleteDraft(item.localId)" class="w-9 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 rounded-xl text-xs font-bold active:scale-95 transition flex items-center justify-center shrink-0"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                            <button type="button" @click="exportPaket(item)" class="w-full py-2 bg-theme-btn rounded-xl text-[11px] font-black active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5">
+                                <i class="fas fa-paper-plane"></i> {{ item.exportedAt ? 'Kirim Ulang ke Kantor (.JSON)' : 'Kirim Data ke Kantor (.JSON)' }}
+                            </button>
+                            <div class="grid grid-cols-4 gap-1">
+                                <button type="button" @click="cetakPdfSurvey(item, 'report')" class="py-1.5 px-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg text-[10px] font-bold truncate">Report</button>
+                                <button type="button" @click="cetakPdfSurvey(item, 'kunjungan')" class="py-1.5 px-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg text-[10px] font-bold truncate">Kunjungan</button>
+                                <button type="button" @click="cetakPdfSurvey(item, 'registrasi')" class="py-1.5 px-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 rounded-lg text-[10px] font-bold truncate">Registrasi</button>
+                                <button type="button" @click="cetakPdfSurvey(item, 'dokumentasi')" class="py-1.5 px-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-[10px] font-bold truncate">Foto</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- FORM INPUT SURVEY 4 TAB -->
+            <template v-else>
+                <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button type="button" @click="closeFormCancel" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0"><i class="fas fa-arrow-left"></i></button>
+                            <div class="min-w-0">
+                                <h3 class="text-sm sm:text-base font-black uppercase truncate">{{ form.localId ? 'Edit Draft Survey' : 'Input Survey Report' }}</h3>
+                                <p v-if="autoSaveLabel" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400"><i class="fas fa-check-circle mr-0.5"></i> {{ autoSaveLabel }}</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-black px-2.5 py-1 rounded-full badge-theme-soft shrink-0">{{ formProgress.percent }}% Terisi</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 dark:bg-dark-900 rounded-full overflow-hidden">
+                        <div class="h-full bg-theme-grad rounded-full transition-all duration-300" :style="{ width: formProgress.percent + '%' }"></div>
+                    </div>
+                </div>
+
+                <!-- Informasi Utama Survey -->
+                <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                    <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b border-slate-100 dark:border-slate-700 pb-2">Informasi Utama</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2"><label class="field-lbl">Nama Customer <span class="text-red-500">*</span></label><input type="text" v-model="form.nama_customer" placeholder="Ketik nama customer..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none"></div>
+                        <div><label class="field-lbl">Kode Customer (Opsional)</label><input type="text" v-model="form.kode_customer" placeholder="-" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none"></div>
+                        <div><label class="field-lbl">Tanggal Visit <span class="text-red-500">*</span></label><input type="date" v-model="form.tanggal_visit" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                        <div><label class="field-lbl">PIC Customer (Nama &amp; Posisi)</label><input type="text" v-model="form.pic_customer" placeholder="Cth: Ibu Catur (Purchasing)" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                        <div><label class="field-lbl">Surveyor</label><input type="text" v-model="form.surveyor_name" placeholder="Nama Surveyor" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none"></div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="field-lbl !mb-0">Alamat Visit</label>
+                                <button type="button" @click="toggleVoice('alamat_visit')" :class="activeVoiceTarget === 'alamat_visit' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'" class="px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1"><i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'alamat_visit' ? 'Stop' : 'Dikte' }}</button>
+                            </div>
+                            <textarea rows="2" v-model="form.alamat_visit" placeholder="Alamat lengkap lokasi kunjungan..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi 4 Tab Survey -->
+                <div id="tab-anchor" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white/95 dark:bg-dark-800/95 backdrop-blur-md p-2 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 sticky top-[66px] z-20">
+                    <button type="button" @click="activeTab = 'report'" :class="activeTab === 'report' ? 'bg-theme-btn shadow-md' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
+                        <span v-if="formProgress.filledTabs.report" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'report' ? 'bg-white' : 'bg-emerald-500'"></span><span class="truncate">1. Survey Report</span>
+                    </button>
+                    <button type="button" @click="activeTab = 'kunjungan'" :class="activeTab === 'kunjungan' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
+                        <span v-if="formProgress.filledTabs.kunjungan" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'kunjungan' ? 'bg-white' : 'bg-emerald-500'"></span><span class="truncate">2. Kunjungan</span>
+                    </button>
+                    <button type="button" @click="activeTab = 'registrasi'" :class="activeTab === 'registrasi' ? 'bg-purple-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
+                        <span v-if="formProgress.filledTabs.registrasi" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'registrasi' ? 'bg-white' : 'bg-emerald-500'"></span><span class="truncate">3. Registrasi/Upd</span>
+                    </button>
+                    <button type="button" @click="activeTab = 'dokumentasi'" :class="activeTab === 'dokumentasi' ? 'bg-amber-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-300'" class="py-2.5 px-2 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 truncate">
+                        <span v-if="formProgress.filledTabs.dokumentasi" class="w-2 h-2 rounded-full shrink-0" :class="activeTab === 'dokumentasi' ? 'bg-white' : 'bg-emerald-500'"></span><span class="truncate">4. Foto ({{ form.foto_dokumentasi_b64.length }})</span>
+                    </button>
+                </div>
+
+                <!-- TAB 1: SURVEY REPORT -->
+                <div v-show="activeTab === 'report'" class="space-y-5">
+                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                        <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b pb-2">A. Hasil Investigasi Operasional</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div v-for="f in reportFieldsPart1" :key="f.key"><label class="field-lbl">{{ f.label }}</label><input type="text" v-model="form.data_survey_report[f.key]" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                            <div class="md:col-span-2 bg-slate-50 dark:bg-dark-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                                <label class="field-lbl">Performa Pembayaran Buyer</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <label v-for="p in [{v:'Baik',d:'OD <= 7 hr'},{v:'Fair',d:'7 < OD < 30 hr'},{v:'Buruk',d:'OD >= 30 hr'}]" :key="p.v" class="flex items-center gap-2 p-2.5 rounded-xl border bg-white dark:bg-dark-800 cursor-pointer">
+                                        <input type="radio" :value="p.v" v-model="form.data_survey_report.performa_pembayaran_buyer">
+                                        <span class="text-xs font-bold">{{ p.v }} <span class="block text-[10px] font-normal text-slate-400">{{ p.d }}</span></span>
+                                    </label>
+                                </div>
+                                <input type="text" v-model="form.data_survey_report.performa_pembayaran_ket" placeholder="Catatan performa (opsional)..." class="w-full bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                            </div>
+                            <div class="md:col-span-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                    <label class="field-lbl !mb-0">Nilai (Klaim) Omzet Penjualan / Bulan</label>
+                                    <div class="flex flex-wrap gap-1">
+                                        <button type="button" @click="toggleVoice('omzet_per_bulan')" :class="activeVoiceTarget === 'omzet_per_bulan' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'" class="px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1"><i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'omzet_per_bulan' ? 'Stop' : 'Mic' }}</button>
+                                        <button type="button" @click="applyListFormat('omzet_per_bulan','bullet')" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-700 text-[10px] font-bold">• Bullet</button>
+                                        <button type="button" @click="applyListFormat('omzet_per_bulan','number')" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-700 text-[10px] font-bold">1. Nomor</button>
+                                        <button type="button" @click="applyListFormat('omzet_per_bulan','plain')" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-700 text-[10px] font-bold">Polos</button>
+                                    </div>
+                                </div>
+                                <textarea rows="4" v-model="form.data_survey_report.omzet_per_bulan" @keydown.enter="handleListEnter($event,'omzet_per_bulan')" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea>
+                            </div>
+                            <div v-for="f in reportFieldsPart2" :key="f.key"><label class="field-lbl">{{ f.label }}</label><input type="text" v-model="form.data_survey_report[f.key]" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                        <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b pb-2">B. Transaksi dengan Pura</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="md:col-span-2"><label class="field-lbl">Alamat Pengiriman Barang</label><textarea rows="2" v-model="form.data_survey_report.alamat_pengiriman" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none resize-none"></textarea></div>
+                            <div><label class="field-lbl">PIC Konfirmasi Invoice &amp; Pembayaran</label><input type="text" v-model="form.data_survey_report.pic_invoice_bayar" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                            <div><label class="field-lbl">Hari Khusus Penerimaan Invoice</label><input type="text" v-model="form.data_survey_report.hari_khusus_invoice" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                            <div><label class="field-lbl">Dokumen Penagihan</label><input type="text" v-model="form.data_survey_report.dokumen_penagihan" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                            <div><label class="field-lbl">Detail TOP</label><input type="text" v-model="form.data_survey_report.detail_top" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                            <div class="md:col-span-2"><label class="field-lbl">Metode Pembayaran</label><input type="text" v-model="form.data_survey_report.metode_pembayaran" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                        <h4 class="text-xs font-black text-theme uppercase tracking-widest border-b pb-2">C. Hasil Observasi &amp; Informasi Tambahan</h4>
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                <label class="field-lbl !mb-0">Observasi</label>
+                                <div class="flex flex-wrap gap-1">
+                                    <button type="button" @click="toggleVoice('observasi')" :class="activeVoiceTarget === 'observasi' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'" class="px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1"><i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'observasi' ? 'Stop' : 'Mic' }}</button>
+                                    <button type="button" @click="applyListFormat('observasi','bullet')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">• Bullet</button>
+                                    <button type="button" @click="applyListFormat('observasi','number')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 text-[10px] font-bold">1. Nomor</button>
+                                    <button type="button" @click="applyListFormat('observasi','plain')" class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Polos</button>
+                                </div>
+                            </div>
+                            <textarea rows="5" v-model="form.data_survey_report.observasi" @keydown.enter="handleListEnter($event,'observasi')" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                <label class="field-lbl !mb-0">Informasi Tambahan</label>
+                                <div class="flex flex-wrap gap-1">
+                                    <button type="button" @click="toggleVoice('informasi_tambahan')" :class="activeVoiceTarget === 'informasi_tambahan' ? 'bg-red-600 text-white animate-pulse' : 'badge-theme-soft'" class="px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1"><i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'informasi_tambahan' ? 'Stop' : 'Mic' }}</button>
+                                    <button type="button" @click="applyListFormat('informasi_tambahan','bullet')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">• Bullet</button>
+                                    <button type="button" @click="applyListFormat('informasi_tambahan','number')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 text-[10px] font-bold">1. Nomor</button>
+                                    <button type="button" @click="applyListFormat('informasi_tambahan','plain')" class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Polos</button>
+                                </div>
+                            </div>
+                            <textarea rows="5" v-model="form.data_survey_report.informasi_tambahan" @keydown.enter="handleListEnter($event,'informasi_tambahan')" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: FORM KUNJUNGAN -->
+                <div v-show="activeTab === 'kunjungan'" class="space-y-5">
+                    <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest">Pilih Metode Form Kunjungan</h4>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" @click="form.data_kunjungan.mode = 'upload'" :class="(form.data_kunjungan.mode || 'upload') === 'upload' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'" class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5"><i class="fas fa-file-upload"></i> Upload Scan / Foto</button>
+                            <button type="button" @click="form.data_kunjungan.mode = 'form'" :class="form.data_kunjungan.mode === 'form' ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'" class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5"><i class="fas fa-keyboard"></i> Isi Form Digital</button>
+                        </div>
+                    </div>
+
+                    <div v-if="(form.data_kunjungan.mode || 'upload') === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                            <div><h4 class="text-xs font-black text-blue-600 uppercase tracking-widest">Upload Form Kunjungan Fisik</h4><p class="text-[11px] text-slate-400">Foto kertas bertanda tangan &amp; stempel customer.</p></div>
+                            <div class="flex gap-2">
+                                <label class="px-3.5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5"><i class="fas fa-camera"></i> Kamera<input type="file" accept="image/*" capture="environment" @change="uploadKunjunganLokal" class="hidden"></label>
+                                <label class="px-3.5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5"><i class="fas fa-file-pdf"></i> Galeri / PDF<input type="file" accept="application/pdf,image/*" multiple @change="uploadKunjunganLokal" class="hidden"></label>
+                            </div>
+                        </div>
+                        <div v-if="form.data_kunjungan.scan_file_b64" class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2.5">
+                            <span class="text-xs font-black text-emerald-800 dark:text-emerald-300 uppercase"><i class="fas fa-file-pdf mr-1"></i> Scan Kunjungan Siap (PDF ✓)</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" @click="previewLocalPdf(form.data_kunjungan.scan_file_b64, 'Scan_Kunjungan.pdf')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"><i class="fas fa-eye mr-1"></i>Lihat</button>
+                                <button type="button" @click="form.data_kunjungan.scan_file_b64 = ''" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-600 text-xs font-black">Hapus</button>
+                            </div>
+                        </div>
+                        <div v-else class="py-8 text-center text-xs text-slate-400 border-2 border-dashed rounded-2xl">Belum ada scan Form Kunjungan.</div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="field-lbl !mb-0">Catatan Singkat Kunjungan (Opsional)</label>
+                                <button type="button" @click="toggleVoice('kunjungan_note')" :class="activeVoiceTarget === 'kunjungan_note' ? 'bg-red-600 text-white animate-pulse' : 'bg-blue-50 text-blue-700'" class="px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1"><i class="fas fa-microphone"></i> {{ activeVoiceTarget === 'kunjungan_note' ? 'Stop' : 'Dikte' }}</button>
+                            </div>
+                            <textarea rows="2" v-model="form.data_kunjungan.note" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea>
+                        </div>
+                    </div>
+
+                    <template v-else>
+                        <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
+                            <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Bertemu Dengan (Pihak Customer)</h4>
+                            <div v-for="(org, i) in form.data_kunjungan.bertemu_dengan" :key="'bt-'+i" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 dark:bg-dark-900 rounded-xl">
+                                <input type="text" v-model="org.nama" :placeholder="(i+1)+'. Nama'" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                                <input type="text" v-model="org.jabatan" placeholder="Jabatan" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                                <input type="text" v-model="org.hp" placeholder="No. HP" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
+                            <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Team Kunjungan (Pura Group)</h4>
+                            <div v-for="(tm, i) in form.data_kunjungan.team_kunjungan" :key="'tm-'+i" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 dark:bg-dark-900 rounded-xl">
+                                <input type="text" v-model="tm.nama" :placeholder="(i+1)+'. Nama'" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
+                                <input type="text" v-model="tm.jabatan" placeholder="Jabatan" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none">
+                                <input type="text" v-model="tm.hp" placeholder="No. HP" class="bg-white dark:bg-dark-800 border border-slate-300 dark:border-slate-600 rounded-xl outline-none">
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                            <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b pb-2">Payment Statement &amp; TOP</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div><label class="field-lbl">Permohonan TOP (Hari)</label><input type="text" v-model="form.data_kunjungan.permohonan_top_hari" placeholder="Cth: 30" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                                <div><label class="field-lbl">Setelah Terima</label><select v-model="form.data_kunjungan.permohonan_top_dasar" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"><option value="Barang / Invoice">Barang / Invoice</option><option value="Barang">Barang (STB)</option><option value="Invoice">Invoice (STI)</option></select></div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <label v-for="m in ['Transfer','Cover Giro','Bayar Cash Via Bank']" :key="m" class="flex items-center gap-2 px-3 py-2 rounded-xl border bg-slate-50 dark:bg-dark-900 text-xs font-bold cursor-pointer"><input type="checkbox" :value="m" v-model="form.data_kunjungan.mekanisme_pembayaran"> {{ m }}</label>
+                            </div>
+                            <div><label class="field-lbl">Jadwal Pick-Up Giro</label><input type="text" v-model="form.data_kunjungan.jadwal_pickup_giro" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                            <div><label class="field-lbl">Note</label><textarea rows="3" v-model="form.data_kunjungan.note" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea></div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- TAB 3: FORM REGISTRASI -->
+                <div v-show="activeTab === 'registrasi'" class="space-y-5">
+                    <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">Pilih Metode Form Registrasi / Update</h4>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" @click="form.data_registrasi.mode = 'upload'" :class="(form.data_registrasi.mode || 'upload') === 'upload' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'" class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5"><i class="fas fa-file-upload"></i> Upload Scan / Foto</button>
+                            <button type="button" @click="form.data_registrasi.mode = 'form'" :class="form.data_registrasi.mode === 'form' ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-slate-50 dark:bg-dark-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'" class="py-3 px-2 rounded-xl border text-xs font-black uppercase transition flex items-center justify-center gap-1.5"><i class="fas fa-keyboard"></i> Isi Form Digital</button>
+                        </div>
+                    </div>
+
+                    <div v-if="(form.data_registrasi.mode || 'upload') === 'upload'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                            <div><h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">Upload Form Registrasi / Update Fisik</h4><p class="text-[11px] text-slate-400">Foto kertas bertanda tangan &amp; stempel customer.</p></div>
+                            <div class="flex gap-2">
+                                <label class="px-3.5 py-2.5 bg-purple-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5"><i class="fas fa-camera"></i> Kamera<input type="file" accept="image/*" capture="environment" @change="uploadRegistrasiLokal" class="hidden"></label>
+                                <label class="px-3.5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5"><i class="fas fa-file-pdf"></i> Galeri / PDF<input type="file" accept="application/pdf,image/*" multiple @change="uploadRegistrasiLokal" class="hidden"></label>
+                            </div>
+                        </div>
+                        <div v-if="form.data_registrasi.scan_file_b64" class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2.5">
+                            <span class="text-xs font-black text-emerald-800 dark:text-emerald-300 uppercase"><i class="fas fa-file-pdf mr-1"></i> Scan Registrasi Siap (PDF ✓)</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" @click="previewLocalPdf(form.data_registrasi.scan_file_b64, 'Scan_Registrasi.pdf')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"><i class="fas fa-eye mr-1"></i>Lihat</button>
+                                <button type="button" @click="form.data_registrasi.scan_file_b64 = ''" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-600 text-xs font-black">Hapus</button>
+                            </div>
+                        </div>
+                        <div v-else class="py-8 text-center text-xs text-slate-400 border-2 border-dashed rounded-2xl">Belum ada scan Form Registrasi.</div>
+                    </div>
+
+                    <div v-else class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
+                            <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest">Informasi Umum &amp; Perusahaan</h4>
+                            <div class="flex gap-3 text-xs font-bold">
+                                <label class="flex items-center gap-1.5"><input type="radio" value="Customer Baru" v-model="form.data_registrasi.jenis_pengajuan"> Customer Baru</label>
+                                <label class="flex items-center gap-1.5"><input type="radio" value="Update data/informasi" v-model="form.data_registrasi.jenis_pengajuan"> Update Data</label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div v-for="rf in regFields" :key="rf.key" :class="rf.wide ? 'sm:col-span-2' : ''"><label class="field-lbl">{{ rf.label }}</label><input type="text" v-model="form.data_registrasi[rf.key]" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            <div><label class="field-lbl">Catatan</label><textarea rows="2" v-model="form.data_registrasi.catatan" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl outline-none"></textarea></div>
+                            <div><label class="field-lbl">Diajukan Oleh</label><input type="text" v-model="form.data_registrasi.diajukan_oleh" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl uppercase outline-none"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <label class="field-lbl !mb-0">Lampiran Kelengkapan Data (PDF / JPG / PNG — Auto Kompres)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            <div v-for="lamp in daftarLampiran" :key="lamp" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-dark-900">
+                                <label class="flex items-center gap-2 text-xs font-medium flex-1 min-w-0 cursor-pointer"><input type="checkbox" :value="lamp" v-model="form.data_registrasi.lampiran" class="w-4 h-4 shrink-0"><span class="break-words">{{ lamp }}</span></label>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <template v-if="form.data_registrasi.lampiran_files_b64[lamp]">
+                                        <button type="button" @click="previewLocalPdf(form.data_registrasi.lampiran_files_b64[lamp], lamp + '.pdf')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold"><i class="fas fa-eye mr-0.5"></i>Lihat</button>
+                                        <button type="button" @click="delete form.data_registrasi.lampiran_files_b64[lamp]" class="px-2 py-1 rounded bg-red-100 text-red-600 text-[10px] font-black">✕</button>
+                                    </template>
+                                    <label v-else class="px-2.5 py-1.5 rounded-lg bg-purple-100 text-purple-700 text-[10px] font-black cursor-pointer"><i class="fas fa-upload mr-1"></i>Upload<input type="file" accept="application/pdf,image/*" multiple @change="uploadLampiranLokal($event, lamp)" class="hidden"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: FOTO DOKUMENTASI -->
+                <div v-show="activeTab === 'dokumentasi'" class="bg-white dark:bg-dark-800 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                        <div><h4 class="text-xs font-black text-amber-600 uppercase tracking-widest">Dokumentasi Foto Customer</h4><p class="text-[11px] text-slate-400">Otomatis dikompres agar hemat memori.</p></div>
+                        <div class="flex gap-2">
+                            <label class="px-3.5 py-2.5 bg-amber-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5"><i class="fas fa-camera"></i> Kamera<input type="file" accept="image/*" capture="environment" @change="uploadFotoLokal" class="hidden"></label>
+                            <label class="px-3.5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5"><i class="fas fa-images"></i> Galeri<input type="file" accept="image/*" multiple @change="uploadFotoLokal" class="hidden"></label>
+                        </div>
+                    </div>
+                    <div v-if="form.foto_dokumentasi_b64.length === 0" class="py-10 text-center text-xs text-slate-400 border-2 border-dashed rounded-2xl">Belum ada foto dokumentasi.</div>
+                    <div v-else class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div v-for="(img, idx) in form.foto_dokumentasi_b64" :key="idx" class="relative rounded-xl overflow-hidden border aspect-[4/3]">
+                            <img :src="img" class="w-full h-full object-cover">
+                            <span class="absolute left-2 top-2 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-black">Hal {{ Math.floor(idx/4)+1 }} • #{{ idx+1 }}</span>
+                            <button type="button" @click="form.foto_dokumentasi_b64.splice(idx, 1)" class="absolute right-2 top-2 w-7 h-7 rounded-full bg-red-600 text-white text-xs font-black">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Cepat Antar Tab -->
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" v-if="activeTab !== 'report'" @click="goPrevTab" class="px-4 py-2.5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-sm flex items-center gap-1.5"><i class="fas fa-arrow-left"></i> Tab Sebelumnya</button>
+                    <div v-else></div>
+                    <button type="button" v-if="activeTab !== 'dokumentasi'" @click="goNextTab" class="px-4 py-2.5 rounded-xl bg-theme-btn text-xs font-black shadow-sm flex items-center gap-1.5">Lanjut Tab Berikutnya <i class="fas fa-arrow-right"></i></button>
+                </div>
+
+                <!-- Tombol Aksi Survey -->
+                <div class="space-y-4 pt-1">
+                    <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><i class="fas fa-file-pdf text-rose-500"></i> Download / Bagikan Dokumen PDF</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" @click="cetakPdfSurvey(null, activeTab)" class="py-3 px-4 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2"><i class="fas fa-download"></i> PDF Tab Ini</button>
+                            <button type="button" @click="cetakPdfSurvey(null, 'all')" class="py-3 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2"><i class="fas fa-file-pdf"></i> PDF Lengkap (Semua Form + Foto)</button>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-dark-800 p-4 rounded-2xl border border-theme-accent space-y-2.5">
+                        <p class="text-[11px] font-black uppercase tracking-wider text-theme flex items-center gap-1.5"><i class="fas fa-database"></i> Simpan Draft &amp; Kirim ke Server Kantor</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <button type="button" @click="closeFormCancel" class="py-3.5 px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs sm:text-sm">Batal</button>
+                            <button type="button" @click="saveDraft" class="py-3.5 px-4 bg-slate-800 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2"><i class="fas fa-save"></i> Simpan Draft di HP</button>
+                            <button type="button" @click="saveAndExportKantor" class="py-3.5 px-4 bg-theme-btn rounded-xl font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2"><i class="fas fa-paper-plane"></i> Simpan &amp; Export (.JSON)</button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </template>
+
+        <!-- Info Versi Aplikasi -->
+        <div v-if="!isAnyFormOpen" class="pt-3 text-center">
+            <div class="inline-flex flex-col items-center px-4 py-2.5 bg-white/80 dark:bg-dark-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 dark:text-slate-400 shadow-sm">
+                <span><i class="fas fa-rocket text-theme mr-1"></i> Versi: <b class="ef-version-text text-theme">Memuat...</b></span>
+                <span class="text-[10px] opacity-80 mt-0.5">Update: <span class="ef-date-text">-</span></span>
+            </div>
+        </div>
     </main>
 
-    <!-- MODAL PROFIL & TTD SURVEYOR -->
-    <div v-if="showProfileModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" @click.self="showProfileModal = false">
+    <!-- MODAL PROFIL & TTD (DENGAN PILIHAN DIVISI) -->
+    <div v-if="showProfileModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" @click.self="profile.name && profile.unit && (showProfileModal = false)">
         <div class="bg-white dark:bg-dark-800 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
-                <h3 class="font-black text-base uppercase">Profil &amp; TTD Surveyor</h3>
-                <button type="button" @click="showProfileModal = false" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center">✕</button>
+                <h3 class="font-black text-base uppercase">Profil &amp; TTD Pengguna</h3>
+                <button v-if="profile.name && profile.unit" type="button" @click="showProfileModal = false" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center">✕</button>
             </div>
-            <div><label class="field-lbl">Nama Lengkap</label><input type="text" v-model="profile.name" placeholder="NAMA SURVEYOR" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl uppercase"></div>
+            <div>
+                <label class="field-lbl">Nama Lengkap <span class="text-red-500">*</span></label>
+                <input type="text" v-model="profile.name" placeholder="NAMA LENGKAP" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl uppercase">
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="field-lbl">Email Kantor (Opsional)</label><input type="email" v-model="profile.email" placeholder="nama@kudus.puragroup.com" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl"></div>
-                <div><label class="field-lbl">Divisi / Unit</label><input type="text" v-model="profile.unit" placeholder="COLLECTOR / SALES" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl uppercase"></div>
+                <div>
+                    <label class="field-lbl">Divisi / Unit <span class="text-red-500">*</span></label>
+                    <select v-model="profile.unit" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl font-bold">
+                        <option value="SALES">SALES (PPD &amp; Kasbon)</option>
+                        <option value="COLLECTOR">COLLECTOR (PPD, Kasbon &amp; Survey)</option>
+                        <option value="ADMIN / LAINNYA">ADMIN / LAINNYA (Semua Menu)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-lbl">Email (Opsional)</label>
+                    <input type="email" v-model="profile.email" placeholder="nama@email.com" class="w-full bg-slate-50 dark:bg-slate-700 border rounded-xl">
+                </div>
             </div>
 
-            <!-- Tanda Tangan untuk PDF -->
+            <!-- Tanda Tangan untuk PDF & Export -->
             <div class="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-700">
                 <div class="flex items-center justify-between">
-                    <label class="field-lbl !mb-0">Tanda Tangan Surveyor (Untuk PDF)</label>
+                    <label class="field-lbl !mb-0">Tanda Tangan (Untuk PDF &amp; Kantor)</label>
                     <div class="flex gap-1.5">
-                        <label class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold cursor-pointer">
-                            <i class="fas fa-upload mr-1"></i> Upload PNG
-                            <input type="file" accept="image/*" @change="uploadTtdProfile" class="hidden">
-                        </label>
+                        <label class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold cursor-pointer"><i class="fas fa-upload mr-1"></i> Upload PNG<input type="file" accept="image/*" @change="uploadTtdProfile" class="hidden"></label>
                         <button type="button" @click="clearTtdCanvas" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[10px] font-bold">Hapus</button>
                     </div>
                 </div>
@@ -944,12 +1348,11 @@
 </div>
 
 <!-- Tombol Instal PWA -->
-<button id="btn-install-sl" onclick="installSurveyApp()"
+<button id="btn-install-ef" onclick="installEformApp()"
         class="hidden fixed bottom-5 right-5 z-[100] bg-theme-btn font-black text-xs py-3 px-4 rounded-2xl shadow-xl border border-white/25 flex items-center gap-2 active:scale-95 transition">
     <i class="fas fa-download"></i> Instal Aplikasi
 </button>
 
-<!-- Logika Aplikasi Terpisah -->
 <script src="./app.js"></script>
 </body>
 </html>
