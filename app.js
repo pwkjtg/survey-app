@@ -986,7 +986,11 @@ createApp({
             const yOff = kopImg ? 0 : -22;
 
             const namaPemohon = String(src.nama_pemohon || profile.name || '-').toUpperCase();
-            const unitPemohon = String(src.bagian || profile.unit || '-').toUpperCase();
+            const unitPemohon = String(
+                (!src.nama_pemohon || String(src.nama_pemohon).toUpperCase() === String(profile.name || '').toUpperCase())
+                    ? (profile.unit || src.bagian || '-')
+                    : (src.bagian || profile.unit || '-')
+            ).toUpperCase();
             const biayaFmt = formatDots(src.biaya) || '0';
 
             doc.setTextColor(0, 0, 0);
@@ -1129,7 +1133,7 @@ createApp({
             doc.text('.......................................................................................................................................', 25, finalY + 5);
             finalY += 23;
 
-            const isCollector = unitPemohon.toLowerCase().includes('collector');
+            const isCollector = /collector|kolektor/i.test(unitPemohon);
             const pemohonX = isCollector ? 170 : 150;
             doc.text(`KUDUS, ${fmtDateDisplayUpper(src.tglPengajuan || today)}`, pemohonX, finalY, { align: 'center' });
             finalY += 8;
