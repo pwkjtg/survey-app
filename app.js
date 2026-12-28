@@ -316,8 +316,8 @@ createApp({
             img.src = url;
         });
 
-        // Opsional: jika file kop.png diunggah ke folder yang sama, otomatis tampil di PDF
-        const loadKopImg = () => loadImgEl('./kop.png');
+        // Nonaktifkan fetch kop.png agar tidak memicu delay 404 yang memutus user gesture Share
+        const loadKopImg = async () => null;
 
         const previewLocalPdf = async (b64DataUrl, fileName = 'Dokumen.pdf') => {
             if (!b64DataUrl) return;
@@ -334,16 +334,85 @@ createApp({
             } catch (err) { alert('❌ Gagal membuka file PDF: ' + err.message); }
         };
 
-        const shareOrDownloadBlob = async (blob, fileName, mimeType, shareText = '') => {
-            const file = new File([blob], fileName, { type: mimeType });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try { await navigator.share({ files: [file], title: fileName, text: shareText }); return; }
-                catch (e) { if (e && e.name === 'AbortError') return; }
+        const WA_ADMIN_NUMBER = '6285741660015';
+        const shareModal = reactive({
+            open: false,
+            mode: 'pdf', // 'pdf' | 'json'
+            title: '',
+            fileName: '',
+            blobUrl: '',
+            blob: null,
+            mimeType: 'application/pdf',
+            shareText: '',
+            waUrl: ''
+        });
+
+        const closeShareModal = () => {
+            shareModal.open = false;
+            if (shareModal.blobUrl) {
+                const oldUrl = shareModal.blobUrl;
+                shareModal.blobUrl = '';
+                setTimeout(() => URL.revokeObjectURL(oldUrl), 3000);
             }
+            shareModal.blob = null;
+        };
+
+        const triggerNativeShare = async () => {
+            if (!shareModal.blob) return;
+            const file = new File([shareModal.blob], shareModal.fileName, { type: shareModal.mimeType });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: shareModal.fileName,
+                        text: shareModal.shareText || ''
+                    });
+                    return;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return;
+                }
+            }
+            const a = document.createElement('a');
+            a.href = shareModal.blobUrl;
+            a.download = shareModal.fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        };
+
+        const openFileShareModal = (blob, fileName, mimeType, shareText = '', mode = 'pdf', autoOpenWa = false) => {
+            if (shareModal.blobUrl) URL.revokeObjectURL(shareModal.blobUrl);
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = fileName;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 10000);
+            shareModal.mode = mode;
+            shareModal.title = mode === 'json' ? 'File .JSON Siap Dikirim ke WA' : 'Dokumen PDF Siap';
+            shareModal.fileName = fileName;
+            shareModal.blob = blob;
+            shareModal.blobUrl = url;
+            shareModal.mimeType = mimeType;
+            shareModal.shareText = shareText;
+            shareModal.waUrl = `https://wa.me/${WA_ADMIN_NUMBER}?text=${encodeURIComponent(shareText)}`;
+            shareModal.open = true;
+
+            if (mode === 'json') {
+                // 1. Unduh otomatis file .JSON ke perangkat
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                // 2. Langsung arahkan ke WA 085741660015 dengan keterangan Nama & Judul File
+                if (autoOpenWa) {
+                    setTimeout(() => {
+                        window.open(shareModal.waUrl, '_blank');
+                    }, 350);
+                }
+            }
+        };
+
+        const shareOrDownloadBlob = async (blob, fileName, mimeType, shareText = '') => {
+            openFileShareModal(blob, fileName, mimeType, shareText, 'pdf', false);
         };
 
         // =========================================================
@@ -667,7 +736,9 @@ createApp({
                 ppd: copy,
                 kasbon: linkedKasbon
             });
-            await shareOrDownloadBlob(new Blob([payload], { type: 'application/json' }), fname, 'application/json', `Pengajuan ${linkedKasbon ? 'PPD + Kasbon' : 'PPD'}: ${copy.tujuan}`);
+            const pengirim = (copy.nama_pemohon || profile.name || '-').toUpperCase();
+            const waText = `Halo, kirim data E-Form (${linkedKasbon ? 'PPD + Kasbon' : 'PPD'}):\n• Nama: ${pengirim}\n• Judul File: ${fname}\n\n(Mohon lampirkan file .JSON yang baru terunduh)`;
+            openFileShareModal(new Blob([payload], { type: 'application/json' }), fname, 'application/json', waText, 'json', true);
         };
 
         const saveAndExportPpd = async () => {
@@ -871,7 +942,9 @@ createApp({
             const safeKet = String(copy.ket || 'Kasbon').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30);
             const fname = `Kasbon_${safeKet}_${copy.tglTrans}.json`;
             const payload = JSON.stringify({ app: 'EFORM_MOBILE', type: 'BSKK', version: 2, kasbon: copy });
-            await shareOrDownloadBlob(new Blob([payload], { type: 'application/json' }), fname, 'application/json', `Pengajuan Kasbon: ${formatRp(copy.jumlah)}`);
+            const pengirim = (copy.nama || profile.name || '-').toUpperCase();
+            const waText = `Halo, kirim data E-Form (Kasbon / BSKK):\n• Nama: ${pengirim}\n• Judul File: ${fname}\n\n(Mohon lampirkan file .JSON yang baru terunduh)`;
+            openFileShareModal(new Blob([payload], { type: 'application/json' }), fname, 'application/json', waText, 'json', true);
         };
 
         const saveAndExportBskk = async () => {
@@ -1367,7 +1440,9 @@ createApp({
             const safeName = String(copy.nama_customer || 'Customer').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 35);
             const fname = `Survey_${safeName}_${copy.tanggal_visit}.json`;
             const payload = JSON.stringify({ app: 'EFORM_MOBILE', type: 'SURVEY', version: 2, paket: copy });
-            await shareOrDownloadBlob(new Blob([payload], { type: 'application/json' }), fname, 'application/json', `Paket Survey: ${copy.nama_customer}`);
+            const pengirim = (copy.surveyor_name || profile.name || '-').toUpperCase();
+            const waText = `Halo, kirim data E-Form (Survey Report):\n• Nama: ${pengirim}\n• Judul File: ${fname}\n\n(Mohon lampirkan file .JSON yang baru terunduh)`;
+            openFileShareModal(new Blob([payload], { type: 'application/json' }), fname, 'application/json', waText, 'json', true);
         };
 
         const saveAndExportKantor = async () => {
@@ -1427,6 +1502,7 @@ createApp({
 
         return {
             isDark, toggleDark, isLoading, loadingMessage, activeModule, isAnyFormOpen, canAccessSurvey,
+            shareModal, closeShareModal, triggerNativeShare,
             themeList, activeTheme, showThemePicker, setTheme, searchDraft, parseNum, formatRp, terbilang, formatShortTime, formatDateID, splitCustomerSmart, previewLocalPdf, importPaketHp, deleteDraft,
             showProfileModal, profile, saveProfile, openProfileModal, hasDrawnSig, startSigDraw, moveSigDraw, endSigDraw, clearTtdCanvas, uploadTtdProfile,
             activeVoiceTarget, toggleVoice,

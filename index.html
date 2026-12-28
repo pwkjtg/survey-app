@@ -1345,6 +1345,57 @@
             <button type="button" @click="saveProfile" class="w-full py-3 bg-theme-btn font-black rounded-xl shadow-md">Simpan Profil &amp; TTD</button>
         </div>
     </div>
+
+    <!-- MODAL BAGIKAN / UNDUH PDF & KIRIM WA (.JSON) -->
+    <div v-if="shareModal.open" class="fixed inset-0 z-[999] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4" @click.self="closeShareModal">
+        <div class="bg-white dark:bg-dark-800 w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center space-y-4 border border-slate-200 dark:border-slate-700">
+            <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-2xl"
+                 :class="shareModal.mode === 'json' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'">
+                <i :class="shareModal.mode === 'json' ? 'fab fa-whatsapp' : 'fas fa-file-pdf'"></i>
+            </div>
+            <div>
+                <h3 class="font-black text-base text-slate-800 dark:text-white">{{ shareModal.title }}</h3>
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1 break-all">{{ shareModal.fileName }}</p>
+            </div>
+
+            <!-- Tombol Mode JSON (Kirim WA 085741660015) -->
+            <div v-if="shareModal.mode === 'json'" class="space-y-2.5 pt-1">
+                <a :href="shareModal.waUrl" target="_blank" rel="noopener"
+                   class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fab fa-whatsapp text-lg"></i> Buka WA (085741660015)
+                </a>
+                <button type="button" @click="triggerNativeShare"
+                        class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-share-alt"></i> Bagikan File .JSON Langsung
+                </button>
+                <a :href="shareModal.blobUrl" :download="shareModal.fileName"
+                   class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-download"></i> Unduh Ulang File .JSON
+                </a>
+                <p class="text-[10.5px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    File <b>.JSON</b> sudah otomatis terunduh. Di chat WA, ketuk ikon <b>📎 (Lampirkan) → Dokumen</b> lalu pilih file tersebut, atau gunakan tombol <b>Bagikan File .JSON Langsung</b>.
+                </p>
+            </div>
+
+            <!-- Tombol Mode PDF (Anti-Blokir & Fresh Click) -->
+            <div v-else class="space-y-2.5 pt-1">
+                <button type="button" @click="triggerNativeShare"
+                        class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-share-square"></i> Bagikan PDF (WA / Aplikasi)
+                </button>
+                <a :href="shareModal.blobUrl" :download="shareModal.fileName"
+                   class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-download"></i> Download PDF ke Perangkat
+                </a>
+                <a :href="shareModal.blobUrl" target="_blank" rel="noopener"
+                   class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-eye"></i> Buka / Preview PDF
+                </a>
+            </div>
+
+            <button type="button" @click="closeShareModal" class="text-xs font-bold text-slate-400 hover:text-rose-500 pt-1">Tutup</button>
+        </div>
+    </div>
 </div>
 
 <!-- Tombol Instal PWA -->
