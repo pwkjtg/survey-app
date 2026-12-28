@@ -81,7 +81,7 @@ createApp({
         const isDark = ref(localStorage.getItem('ef_dark') === '1');
         const isLoading = ref(false);
         const loadingMessage = ref('Memproses...');
-        const activeModule = ref(localStorage.getItem('ef_last_module') || 'ppd');
+        const activeModule = ref('survey');
         const showForm = ref(false);
         const showPpdForm = ref(false);
         const showBskkForm = ref(false);
