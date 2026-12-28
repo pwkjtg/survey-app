@@ -403,8 +403,12 @@ createApp({
             img.src = url;
         });
 
-        // Nonaktifkan fetch kop.png agar tidak memicu delay 404 yang memutus user gesture Share
-        const loadKopImg = async () => null;
+        // Preload kop_pbt.png di background (jika file diunggah ke repo, otomatis menempel di PDF tanpa delay)
+        let cachedKopImg = null;
+        loadImgEl('./kop_pbt.png').then((img) => {
+            if (img && img.naturalWidth > 0) cachedKopImg = img;
+        });
+        const loadKopImg = () => cachedKopImg;
 
         const previewLocalPdf = async (b64DataUrl, fileName = 'Dokumen.pdf') => {
             if (!b64DataUrl) return;
@@ -835,48 +839,353 @@ createApp({
             await exportPpdPaket(res.ppd);
         };
 
-        const renderBskkPdfPage = async (doc, src, isFirstPage = true) => {
+        const fmtDateSlash = (dStr) => {
+            if (!dStr) return '-';
+            const p = String(dStr).split('T')[0].split('-');
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : dStr;
+        };
+
+        const fmtDateShort2 = (dStr) => {
+            if (!dStr) return '-';
+            const p = String(dStr).split('T')[0].split('-');
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0].slice(-2)}` : dStr;
+        };
+
+        const fmtDateDisplayUpper = (dStr) => {
+            if (!dStr) return '-';
+            const p = String(dStr).split('T')[0].split('-');
+            if (p.length !== 3) return String(dStr).toUpperCase();
+            const bln = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+            return `${Number(p[2])} ${bln[Number(p[1]) - 1] || p[1]} ${p[0]}`;
+        };
+
+        const toTitleCasePdf = (str) => String(str || '').replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.substr(1).toLowerCase());
+
+        const renderBskkPdfPage = (doc, src, isFirstPage = true) => {
             if (!isFirstPage) doc.addPage('a4', 'portrait');
-            const kopImg = await loadKopImg();
-            let startY = 18;
+            const pdfFont = window.efFigtreeLightB64 ? 'Figtree' : 'helvetica';
+            const kopImg = loadKopImg();
+            if (kopImg) doc.addImage(kopImg, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+            const yOff = kopImg ? 0 : -22;
 
-            if (kopImg && kopImg.naturalWidth > 0) {
-                const kopH = Math.min(26, (182 * kopImg.naturalHeight) / kopImg.naturalWidth);
-                doc.addImage(kopImg, 'PNG', 14, 10, 182, kopH, undefined, 'FAST');
-                startY = 14 + kopH;
-            }
+            const namaPemohon = String(src.nama || profile.name || '-').toUpperCase();
+            const bagianPemohon = String(src.bagian || profile.unit || '-').toUpperCase();
+            const nominalVal = parseNum(src.jumlah);
+            const nominalFmt = formatDots(nominalVal) || '0';
 
-            doc.setFont('Figtree', 'bold'); doc.setFontSize(13);
-            doc.text('BON SEMENTARA KAS KECIL (BSKK)', 105, startY, { align: 'center' });
-            doc.setLineWidth(0.5); doc.line(60, startY + 2, 150, startY + 2);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont(pdfFont, 'bold'); doc.setFontSize(18);
+            doc.text('BON SEMENTARA KAS KECIL', 105, 50 + yOff, { align: 'center' });
+
+            doc.setFont(pdfFont, 'normal'); doc.setFontSize(9);
+            let startY = 65 + yOff;
+
+            doc.text('NAMA', 15, startY); doc.text(`: ${namaPemohon}`, 45, startY);
+            doc.text('NIK', 130, startY); doc.text(': -', 150, startY); startY += 6;
+
+            doc.text('BAGIAN', 15, startY); doc.text(`: ${bagianPemohon}`, 45, startY);
+            doc.text('UNIT', 130, startY); doc.text(': PGR', 150, startY); startY += 6;
+
+            const libTrans = cekStatusLibur(src.tglTrans);
+            const libPeny = cekStatusLibur(src.tglPeny);
+
+            doc.text('TGL RENC. TRANS.', 15, startY);
+            if (libTrans.isLibur) { doc.setTextColor(220, 38, 38); doc.setFont(pdfFont, 'bold'); }
+            doc.text(`: ${fmtDateSlash(src.tglTrans)}${libTrans.isLibur ? ' (' + libTrans.namaLibur.replace('HARI ', '') + ')' : ''}`, 45, startY);
+            doc.setTextColor(0, 0, 0); doc.setFont(pdfFont, 'normal');
+            doc.text('NO. BSKK', 130, startY); doc.text(': -', 150, startY); startY += 6;
+
+            doc.text('TGL RENC. PENY.', 15, startY);
+            if (libPeny.isLibur) { doc.setTextColor(220, 38, 38); doc.setFont(pdfFont, 'bold'); }
+            doc.text(`: ${fmtDateSlash(src.tglPeny)}${libPeny.isLibur ? ' (' + libPeny.namaLibur.replace('HARI ', '') + ')' : ''}`, 45, startY);
+            doc.setTextColor(0, 0, 0); doc.setFont(pdfFont, 'normal');
+            doc.text('TANGGAL', 130, startY); doc.text(`: ${fmtDateSlash(src.tglDokumen || today)}`, 150, startY);
+            startY += 10;
 
             doc.autoTable({
-                startY: startY + 8, margin: { left: 14, right: 14 }, theme: 'grid',
-                styles: { font: 'Figtree', fontSize: 9, cellPadding: 2.5, lineColor: [0,0,0], lineWidth: 0.2, textColor: [0,0,0] },
-                columnStyles: { 0: { cellWidth: 48, fontStyle: 'bold', fillColor: [245,245,245] }, 1: { cellWidth: 134 } },
-                body: [
-                    ['Pemohon', `${(src.nama || profile.name || '-').toUpperCase()} (${src.bagian || profile.unit || '-'})`],
-                    ['Tanggal Pengajuan', fmtTglSurvey(src.tglDokumen || today)],
-                    ['Tgl Rencana Transaksi', fmtTglSurvey(src.tglTrans)],
-                    ['Tgl Penyelesaian', fmtTglSurvey(src.tglPeny)],
-                    ['Keterangan', (src.ket || '-').toUpperCase()],
-                    ['Nominal', { content: formatRp(src.jumlah), styles: { fontStyle: 'bold', fontSize: 10.5 } }],
-                    ['Terbilang', { content: `# ${terbilangAngka(src.jumlah)} Rupiah #`, styles: { fontStyle: 'italic' } }]
-                ]
+                startY,
+                head: [['NO', 'KETERANGAN', 'JUMLAH']],
+                body: [['1', String(src.ket || '-').replace(/,\s*$/, '').toUpperCase(), `Rp ${nominalFmt}`]],
+                theme: 'plain',
+                styles: { font: pdfFont, fontSize: 9, lineColor: [0, 0, 0], lineWidth: 0.3, cellPadding: 4, textColor: [0, 0, 0] },
+                headStyles: { fillColor: [240, 240, 240], halign: 'center', fontStyle: 'bold' },
+                margin: { left: 15, right: 10 },
+                columnStyles: { 0: { cellWidth: 15, halign: 'center' }, 1: { cellWidth: 130, minCellHeight: 50 }, 2: { cellWidth: 40, halign: 'right' } }
             });
 
-            const ySig = doc.lastAutoTable.finalY + 14;
-            doc.setFont('Figtree', 'normal'); doc.setFontSize(8.5);
-            doc.text('Pemohon,', 38, ySig, { align: 'center' });
-            doc.text('Mengetahui (Kabag),', 105, ySig, { align: 'center' });
-            doc.text('Kasir,', 172, ySig, { align: 'center' });
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY,
+                body: [['TOTAL', `Rp ${nominalFmt}`]],
+                theme: 'plain',
+                styles: { font: pdfFont, fontSize: 9, fontStyle: 'bold', lineColor: [0, 0, 0], lineWidth: 0.3, cellPadding: 4, textColor: [0, 0, 0] },
+                margin: { left: 15, right: 10 },
+                columnStyles: { 0: { cellWidth: 145, halign: 'right' }, 1: { cellWidth: 40, halign: 'right' } }
+            });
+
+            let finalY = doc.lastAutoTable.finalY + 8;
+            doc.setFontSize(9); doc.setFont(pdfFont, 'normal');
+            doc.text('TERBILANG', 15, finalY); doc.text(':', 40, finalY);
+            doc.setFont(pdfFont, 'bold');
+            doc.text(`${terbilangAngka(nominalVal).toUpperCase()} RUPIAH`, 43, finalY);
+
+            finalY += 4; doc.setLineWidth(0.3); doc.line(15, finalY, 200, finalY);
+            finalY += 15;
+
+            doc.setFontSize(8); doc.setFont(pdfFont, 'normal');
+            doc.text(`KUDUS, ${fmtDateDisplayUpper(src.tglDokumen || today)}`, 144.5, finalY, { align: 'center' });
+            finalY += 5;
+
+            doc.setFont(pdfFont, 'bold');
+            doc.text('PERSETUJUAN,', 70.5, finalY, { align: 'center' });
+            doc.text('DIBUAT,', 144.5, finalY, { align: 'center' });
+            doc.text('DIBAYAR,', 181.5, finalY, { align: 'center' });
+            finalY += 25;
 
             const sig = src.sigImage || profile.ttd;
-            if (sig) { try { doc.addImage(sig, 'PNG', 23, ySig + 3, 30, 14, undefined, 'FAST'); } catch (e) {} }
-            doc.setFont('Figtree', 'bold');
-            doc.text(`( ${(src.nama || profile.name || '.................').toUpperCase()} )`, 38, ySig + 22, { align: 'center' });
-            doc.text('( ........................ )', 105, ySig + 22, { align: 'center' });
-            doc.text('( ........................ )', 172, ySig + 22, { align: 'center' });
+            if (sig) { try { doc.addImage(sig, 'PNG', 144.5 - 15, finalY - 18, 30, 15, undefined, 'FAST'); } catch (e) {} }
+
+            const ttdCols = [
+                { x: 33.5, title: 'PIMPINAN', nama: '' },
+                { x: 70.5, title: 'COST CONTROL', nama: '' },
+                { x: 107.5, title: 'KABAG YBS.', nama: 'AGUS RIYANTO' },
+                { x: 144.5, title: 'PEMOHON', nama: namaPemohon },
+                { x: 181.5, title: 'KASIR', nama: 'MARIS T.W.' }
+            ];
+
+            doc.setLineWidth(0.3);
+            ttdCols.forEach((col) => {
+                if (col.nama) {
+                    const splitNama = doc.splitTextToSize(col.nama, 32);
+                    const startYNama = finalY - ((splitNama.length - 1) * 3.5);
+                    doc.setFont(pdfFont, 'bold');
+                    doc.text(splitNama, col.x, startYNama, { align: 'center' });
+                }
+                doc.line(col.x - 15, finalY + 1, col.x + 15, finalY + 1);
+                doc.setFont(pdfFont, 'normal');
+                doc.text(col.title, col.x, finalY + 5, { align: 'center' });
+            });
+
+            let terimaY = finalY + 15;
+            doc.setFontSize(8); doc.setFont(pdfFont, 'bold');
+            doc.text('DITERIMA,', 163, terimaY, { align: 'center' });
+            terimaY += 20;
+
+            const splitPenerima = doc.splitTextToSize(namaPemohon, 35);
+            const yStartPenerima = terimaY - ((splitPenerima.length - 1) * 3.5);
+            doc.text(splitPenerima, 163, yStartPenerima, { align: 'center' });
+            doc.line(163 - 15, terimaY + 1, 163 + 15, terimaY + 1);
+            doc.setFont(pdfFont, 'normal');
+            doc.text('PEMOHON', 163, terimaY + 5, { align: 'center' });
+        };
+
+        const renderPpdPdfPage = (doc, src, isFirstPage = true) => {
+            if (!isFirstPage) doc.addPage('a4', 'portrait');
+            const pdfFont = window.efFigtreeLightB64 ? 'Figtree' : 'helvetica';
+            const kopImg = loadKopImg();
+            if (kopImg) doc.addImage(kopImg, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+            const yOff = kopImg ? 0 : -22;
+
+            const namaPemohon = String(src.nama_pemohon || profile.name || '-').toUpperCase();
+            const unitPemohon = String(src.bagian || profile.unit || '-').toUpperCase();
+            const biayaFmt = formatDots(src.biaya) || '0';
+
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(15); doc.setFont(pdfFont, 'bold');
+            doc.text('PENGAJUAN PERJALANAN DINAS', 107.5, 50 + yOff, { align: 'center' });
+            doc.setFontSize(11); doc.setFont(pdfFont, 'normal');
+            doc.text('PWK - JATENG', 107.5, 55 + yOff, { align: 'center' });
+
+            const tglMulaiStr = fmtDateDisplayUpper(src.tglMulai);
+            const tglSelesaiStr = fmtDateDisplayUpper(src.tglSelesai || src.tglMulai);
+            const d1 = new Date(src.tglMulai || today);
+            const d2 = new Date(src.tglSelesai || src.tglMulai || today);
+            const jmlHari = Math.max(1, Math.ceil(Math.abs(d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+
+            const libMulai = cekStatusLibur(src.tglMulai);
+            let tglGabungan = (tglMulaiStr === tglSelesaiStr)
+                ? `${tglMulaiStr} (1 HARI)`
+                : `${tglMulaiStr} S/D ${tglSelesaiStr} (${jmlHari} HARI)`;
+            if (libMulai.isLibur) tglGabungan += ` (${libMulai.namaLibur})`;
+
+            doc.setFontSize(9); doc.setFont(pdfFont, 'normal');
+            let startY = 63 + yOff;
+            const lineH = 4.5;
+
+            doc.text('Nama', 25, startY); doc.text(':', 68, startY); doc.text(namaPemohon, 70, startY); startY += lineH;
+            doc.text('Bagian / Divisi', 25, startY); doc.text(':', 68, startY); doc.text(unitPemohon, 70, startY); startY += lineH;
+
+            doc.text('Rencana Tanggal Perjalanan', 25, startY); doc.text(':', 68, startY);
+            if (libMulai.isLibur) { doc.setTextColor(220, 38, 38); doc.setFont(pdfFont, 'bold'); }
+            doc.text(tglGabungan, 70, startY);
+            doc.setTextColor(0, 0, 0); doc.setFont(pdfFont, 'normal'); startY += lineH;
+
+            doc.text('Tujuan Perjalanan', 25, startY); doc.text(':', 68, startY);
+            const splitTujuan = doc.splitTextToSize(String(src.tujuan || '-').replace(/,\s*$/, '').toUpperCase(), 118);
+            doc.text(splitTujuan, 70, startY); startY += (splitTujuan.length * lineH);
+
+            doc.text('Perkiraan Biaya', 25, startY); doc.text(':', 68, startY);
+            doc.text(`Rp ${biayaFmt},-`, 70, startY); startY += lineH;
+
+            doc.text('Transportasi', 25, startY); doc.text(':', 68, startY);
+            doc.text(String(src.transportasi || '-').toUpperCase(), 70, startY); startY += lineH;
+
+            doc.text('Keperluan', 25, startY); doc.text(':', 68, startY);
+            const splitKep = doc.splitTextToSize(String(src.keperluan || '-').toUpperCase(), 118);
+            doc.text(splitKep, 70, startY); startY += (splitKep.length * lineH) + 2;
+
+            doc.setFont(pdfFont, 'bold');
+            doc.text('LAMPIRAN IJIN PERJALANAN DINAS LUAR KOTA', 25, startY);
+
+            const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const body = (src.jadwal || []).map((j) => {
+                const p = String(j.tgl || '').split('T')[0].split('-');
+                const dt = p.length === 3 ? new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])) : new Date();
+                const hariKe = dt.getDay();
+                const isLib = hariKe === 0 || hariKe === 6;
+                const gayaTgl = { halign: 'center', valign: 'middle' };
+                if (isLib) { gayaTgl.textColor = [220, 38, 38]; gayaTgl.fontStyle = 'bold'; }
+                let teksTgl = `${namaHari[hariKe]},\n${fmtDateShort2(j.tgl)}`;
+                if (isLib) teksTgl += '\n(Libur)';
+
+                return [
+                    { content: teksTgl, styles: gayaTgl },
+                    String(j.kota || '').replace(/,\s*$/, '').toUpperCase(),
+                    String(j.perusahaan || '').replace(/[;,\s]+$/, '').toUpperCase(),
+                    String(j.keperluan || '').toUpperCase(),
+                    String(j.omzet || '').toUpperCase()
+                ];
+            });
+
+            // Auto-merge Tanggal & Kota yang sama (persis usePpd.js)
+            if (body.length > 0) {
+                let tempTgl = null, tglCellRef = null, tempKota = null, kotaCellRef = null;
+                for (let i = 0; i < body.length; i++) {
+                    const curTgl = typeof body[i][0] === 'object' ? body[i][0].content : body[i][0];
+                    const curTglStyles = (typeof body[i][0] === 'object' && body[i][0].styles) ? body[i][0].styles : {};
+                    const curKota = typeof body[i][1] === 'object' ? body[i][1].content : body[i][1];
+                    const isSameTgl = (curTgl === tempTgl);
+                    const mergeTgl = isSameTgl;
+                    const mergeKota = isSameTgl && (curKota === tempKota);
+
+                    if (!mergeTgl) {
+                        tempTgl = curTgl;
+                        body[i][0] = { content: curTgl, rowSpan: 1, styles: { valign: 'middle', halign: 'center', ...curTglStyles } };
+                        tglCellRef = body[i][0];
+                    } else {
+                        tglCellRef.rowSpan++;
+                    }
+                    if (!mergeKota) {
+                        tempKota = curKota;
+                        body[i][1] = { content: curKota, rowSpan: 1, styles: { valign: 'middle', halign: 'center' } };
+                        kotaCellRef = body[i][1];
+                    } else {
+                        kotaCellRef.rowSpan++;
+                    }
+                    if (mergeKota) body[i].splice(1, 1);
+                    if (mergeTgl) body[i].splice(0, 1);
+                }
+            }
+
+            doc.autoTable({
+                startY: startY + 4,
+                head: [['TGL', 'KOTA', 'PERUSAHAAN', 'KEPERLUAN', 'PERKIRAAN\nOMZET']],
+                body: body.length > 0 ? body : [['-', '-', '-', '-', '']],
+                theme: 'plain',
+                styles: { font: pdfFont, fontSize: 7, lineColor: [0, 0, 0], lineWidth: 0.1, cellPadding: 0.8, minCellHeight: 4, valign: 'middle', textColor: [0, 0, 0] },
+                headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], halign: 'center', fontStyle: 'bold', fontSize: 7 },
+                columnStyles: { 0: { cellWidth: 18, halign: 'center' }, 1: { cellWidth: 27 }, 2: { cellWidth: 45 }, 3: { cellWidth: 45 }, 4: { cellWidth: 30 } },
+                margin: { top: kopImg ? 50 : 25, bottom: 25, left: 25, right: 20 },
+                pageBreak: 'auto', showHead: 'everyPage',
+                willDrawCell: (data) => {
+                    if (data.section === 'body' && data.column.index === 4) {
+                        if (!data.cell.rawOmzet) data.cell.rawOmzet = data.cell.text[0] || '';
+                        data.cell.text = [''];
+                    }
+                },
+                didDrawCell: (data) => {
+                    if (data.section === 'body' && data.column.index === 4 && data.cell.rawOmzet) {
+                        const text = String(data.cell.rawOmzet).trim();
+                        if (!text || text === '-') return;
+                        const cleanNum = text.replace(/RP/ig, '').replace(/\./g, '').replace(/,/g, '').replace(/-/g, '').trim();
+                        const midY = data.cell.y + (data.cell.height / 2);
+                        doc.setFontSize(7); doc.setFont(pdfFont, 'normal');
+                        if (isNaN(cleanNum) || cleanNum === '') {
+                            doc.text(text, data.cell.x + (data.cell.width / 2), midY, { align: 'center', baseline: 'middle' });
+                            return;
+                        }
+                        const fmtNum = cleanNum.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                        doc.text('Rp', data.cell.x + 1.5, midY, { baseline: 'middle' });
+                        doc.text(`${fmtNum},-`, data.cell.x + data.cell.width - 1.5, midY, { align: 'right', baseline: 'middle' });
+                    }
+                }
+            });
+
+            let finalY = doc.lastAutoTable.finalY + 6;
+            const pageHeight = doc.internal.pageSize.getHeight();
+            if (finalY + 75 > pageHeight) { doc.addPage(); finalY = 45; }
+
+            doc.setFont(pdfFont, 'normal'); doc.setFontSize(9);
+            doc.text('Saran dari atasan:', 25, finalY);
+            doc.text('.......................................................................................................................................', 25, finalY + 5);
+            finalY += 23;
+
+            const isCollector = unitPemohon.toLowerCase().includes('collector');
+            const pemohonX = isCollector ? 170 : 150;
+            doc.text(`KUDUS, ${fmtDateDisplayUpper(src.tglPengajuan || today)}`, pemohonX, finalY, { align: 'center' });
+            finalY += 8;
+
+            const sig = src.ttd_pemohon || profile.ttd;
+            const unitClean = unitPemohon.split('/')[0].trim();
+            const labelPemohon = unitClean.toLowerCase().includes('collector')
+                ? toTitleCasePdf(unitClean)
+                : `Sales ${toTitleCasePdf(unitClean)}`;
+
+            if (isCollector) {
+                doc.text('Menyetujui,', 72.5, finalY, { align: 'center' });
+                doc.text('Pemohon,', pemohonX, finalY, { align: 'center' });
+                finalY += 20;
+                if (sig) { try { doc.addImage(sig, 'PNG', pemohonX - 15, finalY - 16, 30, 15, undefined, 'FAST'); } catch (e) {} }
+
+                doc.setFont(pdfFont, 'bold');
+                doc.text('AGUS RIYANTO', 40, finalY, { align: 'center' });
+                let wAp = doc.getTextWidth('AGUS RIYANTO');
+                doc.setLineWidth(0.2); doc.line(40 - (wAp / 2), finalY + 1, 40 + (wAp / 2), finalY + 1);
+
+                doc.text('SULISTIANTO', 105, finalY, { align: 'center' });
+                let wSul = doc.getTextWidth('SULISTIANTO');
+                doc.line(105 - (wSul / 2), finalY + 1, 105 + (wSul / 2), finalY + 1);
+
+                const splitPem = doc.splitTextToSize(namaPemohon, 45);
+                const yStartPem = finalY - ((splitPem.length - 1) * 4);
+                doc.text(splitPem, pemohonX, yStartPem, { align: 'center' });
+                const maxWPp = Math.max(...splitPem.map((t) => doc.getTextWidth(t)));
+                doc.line(pemohonX - (maxWPp / 2), finalY + 1, pemohonX + (maxWPp / 2), finalY + 1);
+
+                doc.setFont(pdfFont, 'normal');
+                doc.text('Wakil Koordinator Sales', 40, finalY + 5, { align: 'center' });
+                doc.text('Koordinator Collector', 105, finalY + 5, { align: 'center' });
+                doc.text(labelPemohon, pemohonX, finalY + 5, { align: 'center' });
+            } else {
+                doc.text('Menyetujui,', 50, finalY, { align: 'center' });
+                doc.text('Pemohon,', pemohonX, finalY, { align: 'center' });
+                finalY += 20;
+                if (sig) { try { doc.addImage(sig, 'PNG', pemohonX - 15, finalY - 16, 30, 15, undefined, 'FAST'); } catch (e) {} }
+
+                doc.setFont(pdfFont, 'bold');
+                doc.text('AGUS RIYANTO', 50, finalY, { align: 'center' });
+                let wAp = doc.getTextWidth('AGUS RIYANTO');
+                doc.setLineWidth(0.2); doc.line(50 - (wAp / 2), finalY + 1, 50 + (wAp / 2), finalY + 1);
+
+                const splitPem = doc.splitTextToSize(namaPemohon, 45);
+                const yStartPem = finalY - ((splitPem.length - 1) * 4);
+                doc.text(splitPem, pemohonX, yStartPem, { align: 'center' });
+                const maxWPp = Math.max(...splitPem.map((t) => doc.getTextWidth(t)));
+                doc.line(pemohonX - (maxWPp / 2), finalY + 1, pemohonX + (maxWPp / 2), finalY + 1);
+
+                doc.setFont(pdfFont, 'normal');
+                doc.text('Wakil Koordinator Sales', 50, finalY + 5, { align: 'center' });
+                doc.text(labelPemohon, pemohonX, finalY + 5, { align: 'center' });
+            }
         };
 
         const cetakPdfPpd = async (rowData = null) => {
@@ -889,71 +1198,15 @@ createApp({
                 await loadFigtreeLightForPDF();
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF('portrait', 'mm', 'a4');
-                const kopImg = await loadKopImg();
-                let startY = 18;
 
-                if (kopImg && kopImg.naturalWidth > 0) {
-                    const kopH = Math.min(28, (182 * kopImg.naturalHeight) / kopImg.naturalWidth);
-                    doc.addImage(kopImg, 'PNG', 14, 10, 182, kopH, undefined, 'FAST');
-                    startY = 14 + kopH;
-                }
-
-                doc.setFont('Figtree', 'bold'); doc.setFontSize(13);
-                doc.text('PENGAJUAN PERJALANAN DINAS (PPD)', 105, startY, { align: 'center' });
-                doc.setLineWidth(0.5); doc.line(58, startY + 2, 152, startY + 2);
-
-                doc.autoTable({
-                    startY: startY + 7, margin: { left: 14, right: 14 }, theme: 'grid',
-                    styles: { font: 'Figtree', fontSize: 8.5, cellPadding: 2, lineColor: [0,0,0], lineWidth: 0.2, textColor: [0,0,0] },
-                    columnStyles: { 0: { cellWidth: 44, fontStyle: 'bold', fillColor: [245,245,245] }, 1: { cellWidth: 138 } },
-                    body: [
-                        ['Nama Pemohon', `${(src.nama_pemohon || profile.name || '-').toUpperCase()} (${src.bagian || profile.unit || '-'})`],
-                        ['Tanggal Pengajuan', fmtTglSurvey(src.tglPengajuan || today)],
-                        ['Tanggal Dinas', `${fmtTglSurvey(src.tglMulai)} s/d ${fmtTglSurvey(src.tglSelesai)}`],
-                        ['Kota Tujuan', (src.tujuan || '-').toUpperCase()],
-                        ['Transportasi', (src.transportasi || '-').toUpperCase()],
-                        ['Keperluan', (src.keperluan || '-').toUpperCase()],
-                        ['Perkiraan Biaya', `${formatRp(src.biaya)}${parseNum(src.biaya) > 0 ? ' (' + terbilangAngka(src.biaya) + ' Rupiah)' : ''}`]
-                    ]
-                });
-
-                const jadwalRows = (src.jadwal || []).length > 0
-                    ? src.jadwal.map((j, i) => [
-                        String(i + 1),
-                        formatDateID(j.tgl),
-                        j.kota || '-',
-                        j.perusahaan || '-',
-                        j.keperluan || '-',
-                        parseNum(j.omzet) > 0 ? formatRp(j.omzet) : '-'
-                    ])
-                    : [['-', '-', '-', '-', '-', '-']];
-
-                doc.autoTable({
-                    startY: doc.lastAutoTable.finalY + 5, margin: { left: 14, right: 14 }, theme: 'grid',
-                    styles: { font: 'Figtree', fontSize: 7.5, cellPadding: 1.8, lineColor: [0,0,0], lineWidth: 0.2, textColor: [0,0,0] },
-                    headStyles: { fillColor: [226,232,240], textColor: [0,0,0], fontStyle: 'bold' },
-                    columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 1: { cellWidth: 30 }, 2: { cellWidth: 26 }, 3: { cellWidth: 46 }, 4: { cellWidth: 44 }, 5: { cellWidth: 28, halign: 'right' } },
-                    head: [['No', 'Tanggal', 'Kota', 'Customer / Instansi', 'Keperluan', 'Perkiraan Omzet']],
-                    body: jadwalRows
-                });
-
-                let ySig = doc.lastAutoTable.finalY + 14;
-                if (ySig + 35 > 285) { doc.addPage(); ySig = 22; }
-                doc.setFont('Figtree', 'normal'); doc.setFontSize(8.5);
-                doc.text('Diajukan oleh,', 45, ySig, { align: 'center' });
-                doc.text('Menyetujui,', 160, ySig, { align: 'center' });
-                const sig = src.ttd_pemohon || profile.ttd;
-                if (sig) { try { doc.addImage(sig, 'PNG', 30, ySig + 3, 30, 14, undefined, 'FAST'); } catch (e) {} }
-                doc.setFont('Figtree', 'bold');
-                doc.text(`( ${(src.nama_pemohon || profile.name || '......................').toUpperCase()} )`, 45, ySig + 22, { align: 'center' });
-                doc.text('( .............................. )', 160, ySig + 22, { align: 'center' });
-
-                // JIKA KASBON DICENTANG & BIAYA > 0 -> GABUNG HALAMAN KASBON JADI 1 PDF!
-                let gabungKasbon = false;
-                if (src.autoBuatKasbon && parseNum(src.biaya) > 0) {
+                // PERSIS KANTOR: Jika Kasbon dicentang, Hal 1 = Kasbon (BSKK), Hal 2 = PPD
+                const gabungKasbon = !!(src.autoBuatKasbon && parseNum(src.biaya) > 0);
+                if (gabungKasbon) {
                     const linkedKb = buildLinkedKasbonFromPpd(src);
-                    await renderBskkPdfPage(doc, linkedKb, false);
-                    gabungKasbon = true;
+                    renderBskkPdfPage(doc, linkedKb, true);
+                    renderPpdPdfPage(doc, src, false);
+                } else {
+                    renderPpdPdfPage(doc, src, true);
                 }
 
                 let finalBlob = doc.output('blob');
@@ -968,9 +1221,11 @@ createApp({
                 }
 
                 isLoading.value = false;
-                const safeTuj = String(src.tujuan || 'Dinas').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30);
+                const safeNama = String(src.nama_pemohon || profile.name || 'Karyawan').replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+                const tglParts = String(src.tglMulai || today).split('-');
+                const tglFile = tglParts.length === 3 ? `${tglParts[2]}_${tglParts[1]}_${tglParts[0]}` : today.replace(/-/g, '_');
                 const prefixFile = gabungKasbon ? 'PPD_dan_Kasbon' : 'PPD';
-                await shareOrDownloadBlob(finalBlob, `${prefixFile}_${safeTuj}_${src.tglMulai}.pdf`, 'application/pdf');
+                await shareOrDownloadBlob(finalBlob, `${prefixFile}_${safeNama}_per_${tglFile}.pdf`, 'application/pdf');
             } catch (err) {
                 isLoading.value = false;
                 alert('❌ Gagal membuat PDF PPD: ' + err.message);
